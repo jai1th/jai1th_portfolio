@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RGB-D Detection with Metric Range — Jaivanth Melanaturu</title>
+<meta name="description" content="RGB-D object detection with metric range estimation on a Raspberry Pi 5 — YOLO11n via ONNX Runtime in C++, 90–110 ms per frame at 640x640 on CPU, depth aligned to colour with Orbbec SDK v2." />
+<link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+<div class="bar">
+  <span class="dots"><i></i><i></i><i></i></span>
+  <span class="path">~/jaivanth/work/<b>rgbd-range</b></span>
+  <nav>
+    <a href="../index.html#work">← all work</a>
+    <a href="../index.html#contact">contact</a>
+  </nav>
+</div>
+
+<div class="layout">
+<nav class="toc" aria-label="Page sections">
+  <div class="toc-line"><div class="toc-fill"></div></div>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>README</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>problem.md</a>
+  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>approach.sh</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>results.json</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>contact</a>
+</nav>
+
+<div class="wrap-page">
+
+  <header class="pj-hero" id="top">
+    <div class="cmd" style="padding-top:40px"><span class="p">$</span> <span class="c">cat</span> rgbd-range/README.md<span class="cur"></span></div>
+    <div class="kick">Independent Project · July – August 2026</div>
+    <h1>How far away is it? Detection plus metric range on a Raspberry Pi 5</h1>
+    <p class="sub">A C++ RGB-D pipeline that detects objects with YOLO11n and reads a real distance for each one — running on the Pi 5 CPU, with no GPU anywhere in the loop.</p>
+
+    <div class="ov">
+      <div><div class="k">Role</div><div class="v">Solo — end-to-end: model export, C++ pipeline, depth alignment</div></div>
+      <div><div class="k">Goal</div><div class="v">A metric range per detection on CPU-only hardware</div></div>
+      <div><div class="k">Key outcome</div><div class="v">90–110 ms per frame at 640x640 on the Pi 5 CPU — roughly every third frame of a 30 FPS stream</div></div>
+      <div><div class="k">Stack</div><div class="v">C++ · YOLO11n · ONNX Runtime · Orbbec SDK v2 · Orbbec Gemini 335 · Raspberry Pi 5</div></div>
+    </div>
+    <div class="mx">
+      <div><div class="n">90–110<span class="y">ms</span></div><div class="l">per frame at 640x640 — YOLO11n via ONNX Runtime on the Raspberry Pi 5 CPU, no GPU</div></div>
+      <div><div class="n">1 in 3</div><div class="l">frames processed against a 30 FPS stream — not real-time frame-for-frame</div></div>
+      <div><div class="n">C++</div><div class="l">no Python interpreter in the frame loop on CPU-only hardware</div></div>
+    </div>
+  </header>
+
+  <section class="pj" id="problem">
+    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> problem.md</div></div>
+    <h2>A bounding box doesn't tell you how far away anything is</h2>
+    <div class="prose">
+      <p>Detection gives you a box in pixels. Anything downstream that has to act — stop, approach, sort — needs a <b>distance in metres</b>. An RGB-D camera has that information in a second stream, but joining the two means the depth frame has to be registered to the colour frame, and the whole thing has to fit inside a CPU budget on a <b>Raspberry Pi 5 with no GPU</b>.</p>
+    </div>
+  </section>
+
+  <section class="pj" id="approach">
+    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">./approach.sh</span></div></div>
+    <div class="steps">
+      <div><span class="sn">01</span><span class="st">Built the whole frame loop in <b>C++</b> — no Python interpreter in the loop on CPU-only hardware.</span></div>
+      <div><span class="sn">02</span><span class="st">Ran <b>YOLO11n through ONNX Runtime</b> on the Pi 5 CPU, exporting the <b>bare forward pass</b> rather than a graph with post-processing baked in.</span></div>
+      <div><span class="sn">03</span><span class="st">Decoded the raw output tensor in C++ outside the model graph — <b>confidence threshold, box-format conversion and NMS written by hand</b>. Kept out of the graph for runtime control of the threshold, easier debugging and predictable memory; this was a control decision, not a measured speed optimization.</span></div>
+      <div><span class="sn">04</span><span class="st">Aligned the depth frame to colour via the <b>Orbbec SDK v2</b>, then read depth at each box centre for a <b>metric range per detection</b>. Alignment is the load-bearing part — with an unregistered depth frame, the pixel you read is not the pixel you detected.</span></div>
+      <div><span class="sn">05</span><span class="st">Measured the loop at <b>90–110 ms per frame at 640x640</b> on the Pi 5 CPU against a <b>30 FPS</b> camera stream — roughly every third frame gets processed.</span></div>
+    </div>
+  </section>
+
+  <section class="pj" id="results">
+    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
+    <ul class="res-list">
+        <li><b>90–110 ms per frame</b> at 640x640 input on the <b>Raspberry Pi 5 CPU</b>, no GPU</li>
+        <li>Against a 30 FPS stream that is <b>roughly every third frame</b> — real-time only with that qualifier attached</li>
+        <li><b>Metric range per detection</b> from a depth frame aligned to colour with Orbbec SDK v2</li>
+        <li>Detection post-processing — threshold, box conversion, NMS — <b>hand-written in C++ outside the model graph</b>, for runtime threshold control, debuggability and predictable memory</li>
+        <li><b>Limitation:</b> range is read at a single point, the box centre — a detection whose centre lands on background rather than on the object returns the wrong range</li>
+      </ul>
+  </section>
+
+  <section class="pj" id="skills">
+    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">grep</span> -r skills</div></div>
+    <div class="sk">
+      <span class="chip">C++</span><span class="chip">YOLO11n</span><span class="chip">ONNX Runtime</span><span class="chip">tensor decoding · NMS</span><span class="chip">Orbbec SDK v2</span><span class="chip">RGB-D depth alignment</span><span class="chip">Raspberry Pi 5</span><span class="chip">CPU edge inference</span>
+    </div>
+  </section>
+
+  <footer class="pj-foot" id="contact">
+    <div class="pj-next">
+      <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
+      <a href="vlm-robotics.html"><span class="k">Next project →</span><span class="t">VLM &amp; Robotics Integration</span></a>
+    </div>
+    <div class="pj-cta">
+      <span class="mono">No public repo — happy to walk through the code.</span>
+      <div class="links">
+        <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+
+<script>
+(function(){
+  var items = Array.prototype.slice.call(document.querySelectorAll('.toc-item'));
+  var targets = items.map(function(a){ return document.getElementById(a.dataset.target); }).filter(Boolean);
+  var fill = document.querySelector('.toc-fill');
+
+  function onScroll(){
+    var y = window.scrollY + window.innerHeight * 0.3;
+    var activeIdx = 0;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].offsetTop <= y) activeIdx = i;
+    }
+    items.forEach(function(a, i){ a.classList.toggle('active', i === activeIdx); });
+
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+    if (fill) fill.style.height = (pct * 100) + '%';
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

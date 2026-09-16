@@ -24,7 +24,7 @@ Each project page follows a recruiter-scan structure: overview box (role / goal 
 **Option A — user site (recommended, cleanest URL → `jai1th.github.io`)**
 
 1. Create a new public repo named exactly **`jai1th.github.io`**.
-2. Add the whole folder contents (`index.html`, `style.css`, `projects/`, plus `resume.pdf` + `headshot.jpg` once you have them) to the repo root.
+2. Add the whole folder contents (`index.html`, `style.css`, `projects/`, plus `headshot.jpg`) to the repo root. The résumé is linked out to OneDrive, not stored in the repo.
 3. Push. GitHub Pages auto-builds. Live in ~1 min at **https://jai1th.github.io**.
 
 ```bash
@@ -56,7 +56,7 @@ The pages have placeholder blocks (dashed boxes labeled in monospace):
 | `night_detection.jpg` | feral-animal page | IR detection frame |
 | `demo_screenshot.png` | voxel51 page | app screenshot |
 | `forecast_vs_actual.png` | miq page | forecast chart |
-| `résumé.pdf` button | index hero | drop `resume.pdf` in repo root — already linked |
+| `résumé.pdf` button | index hero | links out to OneDrive — no file in repo |
 
 Swap any `.ph` block for `<img src="..." alt="...">`. Everything else (links, email `mjaivanth@outlook.com`, metrics) is live and accurate.
 

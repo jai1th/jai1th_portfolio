@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Autonomous Go-Kart Perception — Jaivanth Melanaturu</title>
-<meta name="description" content="Perception lead for an autonomous go-kart: YOLO11 road segmentation at 94% mAP50, drivable-corridor geometry, RGB-D fusion, 3 Hz ROS2 output." />
+<meta name="description" content="Perception lead for an autonomous go-kart: YOLO11 road segmentation at 94% mAP50 on the Roboflow validation split, drivable-corridor geometry, RGB-D fusion, 3 Hz ROS2 output." />
 <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
@@ -40,11 +40,11 @@
     <div class="ov">
       <div><div class="k">Role</div><div class="v">Perception Lead — owned the full perception stack on a student team</div></div>
       <div><div class="k">Goal</div><div class="v">Camera-only drivable-corridor detection, robust to lighting</div></div>
-      <div><div class="k">Key outcome</div><div class="v">94% mAP50 road segmentation, corridor published at 3 Hz</div></div>
+      <div><div class="k">Key outcome</div><div class="v">94% mAP50 road segmentation on the validation split, corridor published at 3 Hz</div></div>
       <div><div class="k">Context</div><div class="v">Intelligent Systems Club, University of Michigan-Dearborn</div></div>
     </div>
     <div class="mx">
-      <div><div class="n">94<span class="y">%</span></div><div class="l">mAP50 (91.4% mAP50-95) — YOLO11 fine-tuned for road segmentation</div></div>
+      <div><div class="n">94<span class="y">%</span></div><div class="l">mAP50 (91.4% mAP50-95) on the Roboflow validation split — YOLO11 fine-tuned for road segmentation</div></div>
       <div><div class="n">3<span class="y">×</span></div><div class="l">dataset expansion via augmentation for lighting &amp; viewpoint robustness</div></div>
       <div><div class="n">3 Hz</div><div class="l">drivable corridor published to the planner as live ROS2 topics</div></div>
     </div>
@@ -72,7 +72,8 @@
     <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
     <div class="res">
       <ul>
-        <li><b>94% mAP50 / 91.4% mAP50-95</b> road segmentation in varied lighting</li>
+        <li><b>94% mAP50 / 91.4% mAP50-95</b> road segmentation on the Roboflow validation split</li>
+        <li>On-vehicle behaviour validated by <b>reviewing rosbags recorded at the track</b> across lighting conditions — no annotated track set, no per-condition metrics</li>
         <li>Sparse masks → <b>clean corridor geometry</b> the planner consumes directly</li>
         <li>Live on the kart — <b>perception-to-planning pipeline running end-to-end</b></li>
         <li>Led the perception sub-team; owned architecture and delivery</li>

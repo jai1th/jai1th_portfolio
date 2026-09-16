@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>DAPS — Parking-Space Detection — Jaivanth Melanaturu</title>
-<meta name="description" content="Instance segmentation of occupied vs open parking spaces with Mask R-CNN — 0.86 avg IoU, 0.90 precision/recall, no per-space hardware sensors." />
+<meta name="description" content="Instance segmentation of occupied vs open parking spaces with Mask R-CNN — 0.86 avg IoU and 0.90 precision/recall on a held-out test split (75/15/10), no per-space hardware sensors." />
 <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
@@ -40,13 +40,13 @@
     <div class="ov">
       <div><div class="k">Role</div><div class="v">Solo — end-to-end: data, training, evaluation</div></div>
       <div><div class="k">Goal</div><div class="v">Detect open spaces without installing per-space sensors</div></div>
-      <div><div class="k">Key outcome</div><div class="v">0.86 avg IoU · 0.90 precision/recall</div></div>
+      <div><div class="k">Key outcome</div><div class="v">0.86 avg IoU · 0.90 precision/recall on the held-out test split</div></div>
       <div><div class="k">Stack</div><div class="v">Python · PyTorch · Mask R-CNN (ResNet50-FPN)</div></div>
     </div>
     <div class="mx">
-      <div><div class="n">0.86</div><div class="l">average IoU on occupied vs open space segmentation</div></div>
-      <div><div class="n">0.90</div><div class="l">precision and recall — reliable enough for live guidance</div></div>
-      <div><div class="n">12,416</div><div class="l">lot-camera images used for training and evaluation</div></div>
+      <div><div class="n">0.86</div><div class="l">average IoU on the held-out test split — occupied vs open spaces</div></div>
+      <div><div class="n">0.90</div><div class="l">precision and recall on the same test split</div></div>
+      <div><div class="n">12,416</div><div class="l">lot-camera images · 75/15/10 train/val/test split</div></div>
     </div>
   </header>
 
@@ -62,8 +62,8 @@
     <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">./approach.sh</span></div></div>
     <div class="steps">
       <div><span class="sn">01</span><span class="st">Adapted <b>Mask R-CNN (ResNet50-FPN)</b> to instance-segment occupied vs open spaces from lot cameras.</span></div>
-      <div><span class="sn">02</span><span class="st">Trained and evaluated on <b>12,416 images</b> of real lots.</span></div>
-      <div><span class="sn">03</span><span class="st">Reached <b>0.86 avg IoU and 0.90 precision/recall</b> — with zero added hardware per space.</span></div>
+      <div><span class="sn">02</span><span class="st">Trained and evaluated on <b>12,416 images</b> of real lots under a <b>75/15/10 train/val/test split</b>.</span></div>
+      <div><span class="sn">03</span><span class="st">Reached <b>0.86 avg IoU and 0.90 precision/recall</b> on the held-out test split — with zero added hardware per space.</span></div>
     </div>
   </section>
 
@@ -71,7 +71,7 @@
     <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
     <div class="res">
       <ul>
-        <li><b>0.86 average IoU</b>, <b>0.90 precision/recall</b> on occupied-vs-open segmentation</li>
+        <li><b>0.86 average IoU</b>, <b>0.90 precision/recall</b> on occupied-vs-open segmentation, held-out test split</li>
         <li>Works from <b>existing lot cameras</b> — no per-space sensor install</li>
         <li>Solo project — full pipeline from data to evaluation</li>
       </ul>
