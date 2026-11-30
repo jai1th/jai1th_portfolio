@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>WasteSep: Fine-tuning a VLM to Sort Waste | Jaivanth Melanaturu</title>
+<meta name="description" content="ML research, University of Michigan-Dearborn: GRPO fine-tuning of Qwen3-VL-4B to detect cafeteria waste (micro F1 0.42 → 0.58), with reward redesign for empty regions and a spectral contamination check in the deployed sorter." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
+<div class="bar">
+  <span class="dots"><i></i><i></i><i></i></span>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">wastesep</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
+  </nav>
+</div>
+
+<div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
+<nav class="toc" aria-label="Page sections">
+  <div class="toc-line"><div class="toc-fill"></div></div>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#model" class="toc-item" data-target="model"><span class="d"></span>Fine-tuning</a>
+  <a href="#model-results" class="toc-item" data-target="model-results"><span class="d"></span>Results</a>
+  <a href="#model-debug" class="toc-item" data-target="model-debug"><span class="d"></span>What went wrong</a>
+  <a href="#system" class="toc-item" data-target="system"><span class="d"></span>The system</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Limits &amp; next steps</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
+</nav>
+
+<div class="wrap-page">
+
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
+  <header class="pj-hero" id="top">
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> wastesep/README.md<span class="cur"></span></div>
+    <div class="kick">Research Assistant · NICHE Robotics Lab, University of Michigan-Dearborn · Jan 2026 – Present</div>
+    <h1 class="vt-wastesep">Fine-tuning a vision-language model to sort waste, and building the sorter around it</h1>
+    <p class="sub">I fine-tuned Qwen3-VL-4B with reinforcement learning (GRPO) to detect nine kinds of cafeteria waste, then built a sorter around it: a spectral sensor checks for grease, and a servo flap routes each item to recycling or landfill.</p>
+
+    <div class="ov">
+      <div><div class="k">Role</div><div class="v">Research Assistant: model fine-tuning and evaluation, plus the sensing and software around the model</div></div>
+      <div><div class="k">Goal</div><div class="v">Route each cafeteria item to recycling or landfill, and fail safe when unsure</div></div>
+      <div><div class="k">Context</div><div class="v">NICHE Robotics Lab · UMHealth waste streams · U-M Graham Sustainability Institute</div></div>
+    </div>
+    <div class="mx">
+      <div><div class="n">+0.16</div><div class="l">micro F1 over the base model on held-out whole images (0.42 → 0.58) · 100 test images</div></div>
+      <div><div class="n">0 → 85<span class="y">%</span></div><div class="l">correct "no object" answers on empty image regions after redesigning the reward (base model: 98%)</div></div>
+      <div><div class="n">~3<span class="y">s</span></div><div class="l">per decision · ~6 s when the spectral contamination check is required</div></div>
+    </div>
+
+    <div class="fig-block">
+      <div class="fig-row">
+        <img class="fig" width="456" height="605" src="../assets/wsep_assets/wastesep-unit-scale.jpg" alt="Assembled WasteSep unit next to a tape measure" loading="lazy" />
+        <img class="fig" width="455" height="605" src="../assets/wsep_assets/wastesep-unit-side.jpg" alt="WasteSep unit, side view" loading="lazy" />
+        <img class="fig" width="454" height="603" src="../assets/wsep_assets/wastesep-unit-front.jpg" alt="WasteSep unit, front view" loading="lazy" />
+      </div>
+      <div class="figcap">Fig 1. The assembled WasteSep unit, shown with a tape measure for scale (left), from the side (center) and from the front (right)</div>
+    </div>
+  </header>
+
+  <!-- ===== Problem ===== -->
+
+  <section class="pj" id="problem">
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>Contamination can get a whole recycling batch rejected</h2>
+    <div class="prose">
+      <p>UMHealth's recycling vendor rejects a batch if more than 20–25% of it is contaminated. A clean item sent to landfill costs one item; a dirty one sent to recycling can cost the whole batch. <b>So the system sends anything it is unsure about to landfill.</b></p>
+    </div>
+  </section>
+
+  <!-- ===== Fine-tuning ===== -->
+
+  <section class="pj" id="model">
+    <div class="sh"><div class="label">Fine-tuning</div></div>
+    <h2>GRPO fine-tuning of Qwen3-VL-4B for structured detection</h2>
+    <div class="prose">
+      <p>The model has one job: return every waste item in the photo as JSON (<code>{"objects": [{"label", "bbox"}]}</code>), with corner-format boxes on a 0–1000 grid. Routing stays outside the model. I started with a prompt-only 30B prototype (24 s per frame on an RTX 2000 Ada), moved to 8B (6 s), and settled on Qwen3-VL-4B, fine-tuned with reinforcement learning instead of supervised loss.</p>
+    </div>
+    <div class="steps">
+      <div><span class="sn">01</span><span class="st"><b>Method:</b> GRPO (TRL) with a rank-16 LoRA adapter via Unsloth, bf16, on an RTX PRO 6000 Blackwell. Each image gets eight sampled answers, scored against each other.</span></div>
+      <div><span class="sn">02</span><span class="st"><b>Reward:</b> five parts, covering valid JSON, correct labels, box overlap (IoU), object count and completeness. Predictions are matched to ground truth by Hungarian matching. IoU is scored continuously so near-misses still teach.</span></div>
+      <div><span class="sn">03</span><span class="st"><b>Data:</b> nine item classes (to-go box, to-go cup, cup lid, straw, tissue, paper, wrapper, plastic bottle, glass bottle), because recycling rules name items, not materials. 1,845 objects on 994 TACO images, split 745 / 149 / 100. Food waste was dropped as a class: with 5 examples, an exact-match reward suppresses it instead of learning it.</span></div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+
+  <section class="pj" id="model-results">
+    <div class="sh"><div class="label">Results</div></div>
+    <h2>Fine-tuning improved labels, not localization</h2>
+    <div class="prose">
+      <p>On 100 held-out test images, micro F1 at IoU 0.5 rose from <b>0.42 (base) to 0.58 (fine-tuned)</b>. The base model already placed boxes well: 25 of the 32 extra correct detections on validation were label fixes on objects it had already found.</p>
+    </div>
+    <!-- Model comparison figure (base vs. fine-tuned detections), hidden until the image exists.
+         To show it: save the image as assets/wastesep-ft-before-after.png, swap the placeholder
+         <figure> for an <img> (see README), remove this comment wrapper and renumber the figures.
+    <div class="fig-block">
+      <figure class="fig-ph fig-ph--wide" data-src="../assets/wastesep-ft-before-after.png" data-alt="Base and fine-tuned detections on the same held-out image">Image placeholder: ../assets/wastesep-ft-before-after.png</figure>
+      <div class="figcap">Fig N. Base vs. fine-tuned detections on the same held-out test image</div>
+    </div>
+    -->
+  </section>
+
+  <!-- ===== What went wrong ===== -->
+
+  <section class="pj" id="model-debug">
+    <div class="sh"><div class="label">What went wrong</div></div>
+    <h2>Bugs that made bad runs look good, and a model that couldn't say "nothing"</h2>
+    <div class="steps">
+      <div><span class="sn">01</span><span class="st"><b>Box format.</b> The scorer read Qwen3-VL's corner boxes as centre/width/height. Near-perfect predictions scored about 0.18, and one run falsely appeared to triple its localization. I caught it by drawing the boxes on images, not from the metrics.</span></div>
+      <div><span class="sn">02</span><span class="st"><b>Reward denominator.</b> The overlap reward divided by matches instead of true objects, so predicting fewer boxes scored higher.</span></div>
+      <div><span class="sn">03</span><span class="st"><b>Prompt keys.</b> Prompt and parser used different JSON keys, so the format reward was zero on every answer.</span></div>
+      <div><span class="sn">04</span><span class="st"><b>Evaluation leak.</b> A crop design placed test windows using the ground-truth boxes. I relabelled those numbers as upper bounds and rebuilt the windows as a label-free grid.</span></div>
+    </div>
+    <div class="prose">
+      <p><b>Hallucination on empty regions.</b> The fine-tuned model drew a box on almost every empty image tile, because no training image was ever empty and the reward could not score an empty answer as correct. I changed the reward to give full marks for "nothing" on an empty input and added 15% empty tiles to training. In a controlled experiment, with the success criteria fixed before testing, correct "nothing" answers rose from 0% to 85% (the base model scores 98%), at a cost of about 0.05 whole-image F1. <i>These results are pending an independent recomputation.</i></p>
+    </div>
+    <div class="fig-block">
+      <figure class="fig-ph fig-ph--wide" data-src="../assets/wastesep-ft-empty-tiles.png" data-alt="Empty tile: previous adapter draws phantom boxes, reward-fixed model returns nothing">Image placeholder: ../assets/wastesep-ft-empty-tiles.png</figure>
+      <div class="figcap">Fig 2. The same empty tile: the previous model draws phantom boxes; the reward-fixed model returns nothing</div>
+    </div>
+  </section>
+
+  <!-- ===== The system ===== -->
+
+  <section class="pj" id="system">
+    <div class="sh"><div class="label">The system</div></div>
+    <h2>The camera proposes, the spectral sensor vetoes, a fixed rule decides</h2>
+    <div class="steps">
+      <div><span class="sn">01</span><span class="st">The camera photographs the item on the tray and the model identifies it.</span></div>
+      <div><span class="sn">02</span><span class="st">For to-go boxes, an <b>AS7265x spectral sensor</b> under the tray checks the surface for grease.</span></div>
+      <div><span class="sn">03</span><span class="st">A routing table (a config file, editable from the dashboard) picks the bag. Anything unidentified, unclear or failed goes to landfill, with the reason logged.</span></div>
+      <div><span class="sn">04</span><span class="st">A servo flap drops the item into the green or clear bag: about 3 s per decision, or 6 s with the spectral check.</span></div>
+    </div>
+    <div class="fig-block">
+      <img class="fig" width="1344" height="890" src="../assets/wsep_assets/wastesep-sort-flow.png" alt="Diagram: camera, light sensor and depth camera feed a decision step that drives the flap to the green or clear bag" loading="lazy" />
+      <div class="figcap">Fig 3. How one item is sorted: 3 sensors, 1 decision step, 2 bags</div>
+    </div>
+
+    <div class="fig-block clips" data-clips>
+      <div class="clips__stage">
+        <video class="clips__video" src="../assets/wsep_assets/clips/tissue-flat.mp4" poster="../assets/wsep_assets/clips/tissue-flat.jpg" muted playsinline preload="none" aria-label="Tray-camera recording: Clean flat tissue"></video>
+        <button class="clips__nav clips__nav--prev" type="button" aria-label="Previous clip">←</button>
+        <button class="clips__nav clips__nav--next" type="button" aria-label="Next clip">→</button>
+        <div class="clips__hud"><span class="clips__count">01 / 05</span><button class="clips__toggle" type="button">Pause</button></div>
+      </div>
+      <div class="clips__tabs" role="tablist" aria-label="Detection clips">
+        <button class="clips__tab" role="tab" aria-selected="true" tabindex="0" data-src="../assets/wsep_assets/clips/tissue-flat.mp4" data-poster="../assets/wsep_assets/clips/tissue-flat.jpg" data-label="Clean flat tissue"><span class="clips__bar"><i></i></span><span class="n">01</span>Clean flat tissue</button>
+        <button class="clips__tab" role="tab" aria-selected="false" tabindex="-1" data-src="../assets/wsep_assets/clips/tissue-crumpled.mp4" data-poster="../assets/wsep_assets/clips/tissue-crumpled.jpg" data-label="Crumpled tissue"><span class="clips__bar"><i></i></span><span class="n">02</span>Crumpled tissue</button>
+        <button class="clips__tab" role="tab" aria-selected="false" tabindex="-1" data-src="../assets/wsep_assets/clips/cup.mp4" data-poster="../assets/wsep_assets/clips/cup.jpg" data-label="Clean cup"><span class="clips__bar"><i></i></span><span class="n">03</span>Clean cup</button>
+        <button class="clips__tab" role="tab" aria-selected="false" tabindex="-1" data-src="../assets/wsep_assets/clips/togo-box-oil.mp4" data-poster="../assets/wsep_assets/clips/togo-box-oil.jpg" data-label="To-go box with oil"><span class="clips__bar"><i></i></span><span class="n">04</span>To-go box with oil</button>
+        <button class="clips__tab" role="tab" aria-selected="false" tabindex="-1" data-src="../assets/wsep_assets/clips/bottle.mp4" data-poster="../assets/wsep_assets/clips/bottle.jpg" data-label="Plastic bottle"><span class="clips__bar"><i></i></span><span class="n">05</span>Plastic bottle</button>
+      </div>
+      <div class="figcap">Fig 4. Tray-camera recordings of single items being sorted (15 fps, no audio): <span data-clip-cap>Clean flat tissue</span></div>
+    </div>
+
+    <div class="prose">
+      <p><b>How the grease check works.</b> Clean cardboard's rough fibers scatter light, so it reads bright. Oil fills the gaps and the surface reads darker. A drop of 4% or more against a clean reference sends the item to landfill. In a bench test with oil spread on cardboard, the change was about 2.5× the normal variation between clean boxes, and calibration held within 0.2% over 8 days. Oil in one thick spot, honey, and plastic-lined cups are not yet detected reliably.</p>
+    </div>
+    <div class="fig-block">
+      <img class="fig" width="1432" height="716" src="../assets/wsep_assets/wastesep-spectra-contaminants.png" alt="Spectral readings for clean, tomato juice, sauce, water and oil samples on to-go boxes" loading="lazy" />
+      <div class="figcap">Fig 5. Spectral readings for a clean to-go box and boxes with tomato juice, sauce, water and oil. Only oil reads clearly darker than clean. Channels above about 750 nm are ignored.</div>
+    </div>
+    <div class="prose">
+      <p>Every item's footage, spectral reading and decision is recorded. A dashboard compares readings against the clean reference and exports to CSV, JSON or Excel. Before trusting the sensor, I found three silent faults in an 80-reading pilot (duplicate reads, zero readings on dark items, placement-dependent readings) and fixed each one.</p>
+    </div>
+    <div class="fig-block">
+      <img class="fig" width="1600" height="1082" src="../assets/wsep_assets/wastesep-dashboard-spectral.png" alt="Dashboard comparing one item's spectral reading with the clean reference" loading="lazy" />
+      <div class="figcap">Fig 6. Dashboard view of one item's spectral reading against the clean reference</div>
+    </div>
+
+    <details class="build">
+      <summary>Build photos</summary>
+      <div class="fig-block">
+        <img class="fig" width="792" height="559" src="../assets/wsep_assets/wastesep-base-cad.png" alt="CAD drawing of the base assembly with dimensions in mm" loading="lazy" />
+        <div class="figcap">CAD drawing of the base assembly (mm)</div>
+      </div>
+      <div class="fig-block">
+        <div class="fig-row">
+          <img class="fig" width="403" height="534" src="../assets/wsep_assets/wastesep-camera-mount.jpg" alt="Color and depth camera mounted inside the housing" loading="lazy" />
+          <img class="fig" width="888" height="668" src="../assets/wsep_assets/wastesep-raspberry-pi.jpg" alt="Raspberry Pi that runs the light sensor" loading="lazy" />
+        </div>
+        <div class="figcap">Camera inside the housing (left) and the Raspberry Pi that runs the spectral sensor (right)</div>
+      </div>
+      <div class="fig-block">
+        <div class="fig-row">
+          <img class="fig" width="1600" height="1541" src="../assets/wsep_assets/wastesep-sensor-window.png" alt="Sensor window in the tray, seen from above" loading="lazy" />
+          <img class="fig" width="590" height="444" src="../assets/wsep_assets/wastesep-sensor-closeup.jpg" alt="Light sensor under the tray window" loading="lazy" />
+        </div>
+        <div class="figcap">Sensor window in the tray (left) and the spectral sensor beneath it (right)</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===== Limits & next steps ===== -->
+
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Limits &amp; next steps</div></div>
+    <h2>A working proof of concept, not yet a product</h2>
+    <div class="prose">
+      <p>The model sometimes confuses paper with wrappers, single-spot stains slip past the grease check, and the system is not yet liquid safe, so liquid safety testing comes before a cafeteria field test. Next: fine-tuning on in-domain tray images, a broader contamination check, a servo-driven gate for touch-free use, and faster decisions.</p>
+    </div>
+  </section>
+
+  <!-- ===== Skills demonstrated ===== -->
+
+  <section class="pj" id="skills">
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
+    <div class="sk">
+      <span class="chip">vision-language models</span><span class="chip">Qwen3-VL</span><span class="chip">GRPO fine-tuning</span><span class="chip">reward design</span><span class="chip">LoRA</span><span class="chip">Unsloth</span><span class="chip">evaluation design</span><span class="chip">spectral sensing</span><span class="chip">model serving (FastAPI)</span>
+    </div>
+  </section>
+
+  <!-- ===== Footer: back / next project, contact ===== -->
+
+  <footer class="pj-foot" id="contact">
+    <div class="pj-next">
+      <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
+      <a href="kart-perception.html"><span class="k">Next project →</span><span class="t">Road Segmentation for an Autonomous Go-Kart</span></a>
+    </div>
+    <div class="pj-cta">
+      <span class="mono">Active research. Happy to talk through the details.</span>
+      <div class="links">
+        <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
+        <a class="btn" href="https://github.com/jai1th" target="_blank" rel="noopener">github <span class="arr">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
+<script src="../js/clips.js" defer></script>     <!-- WasteSep clip player -->
+</body>
+</html>

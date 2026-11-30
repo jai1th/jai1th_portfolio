@@ -3,85 +3,102 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ad-Inventory Forecasting @ MiQ — Jaivanth Melanaturu</title>
-<meta name="description" content="Data Scientist Intern at MiQ Digital: production ad-inventory forecasting pipelines — XGBoost vs GBR vs SARIMAX, 12% MAPE, deployed for live planning." />
-<link rel="stylesheet" href="../style.css" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Ad-Inventory Forecasting at MiQ | Jaivanth Melanaturu</title>
+<meta name="description" content="Data Scientist Intern at MiQ Digital: ad-inventory forecasting pipelines comparing XGBoost, GBR and SARIMAX. 12% MAPE, deployed to production." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
 
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
 <div class="bar">
   <span class="dots"><i></i><i></i><i></i></span>
-  <span class="path">~/jaivanth/work/<b>miq-forecasting</b></span>
-  <nav>
-    <a href="../index.html#work">← all work</a>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">miq-forecasting</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
     <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
   </nav>
 </div>
 
 <div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
 <nav class="toc" aria-label="Page sections">
   <div class="toc-line"><div class="toc-fill"></div></div>
-  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>README</a>
-  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>problem.md</a>
-  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>approach.sh</a>
-  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>results.json</a>
-  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>skills</a>
-  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>contact</a>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>Approach</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
 </nav>
 
 <div class="wrap-page">
 
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
   <header class="pj-hero" id="top">
-    <div class="cmd" style="padding-top:40px"><span class="p">$</span> <span class="c">cat</span> miq-forecasting/README.md<span class="cur"></span></div>
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> miq-forecasting/README.md<span class="cur"></span></div>
     <div class="kick">Data Scientist Intern · MiQ Digital · Dec 2023 – Apr 2024</div>
-    <h1>Forecasting pipelines that ran in production, not a notebook</h1>
-    <p class="sub">Ad-inventory forecasting at an ad-tech company — model comparison, feature engineering, and deployment for live inventory planning.</p>
+    <h1 class="vt-miq-forecasting">Ad-inventory forecasting at MiQ</h1>
+    <p class="sub">I built forecasting pipelines comparing XGBoost, gradient boosting and SARIMAX for ad-inventory planning. They reached 12% MAPE, and the forecasts went into production for inventory planning.</p>
 
     <div class="ov">
-      <div><div class="k">Role</div><div class="v">Data Scientist Intern — owned the forecasting pipeline</div></div>
-      <div><div class="k">Goal</div><div class="v">Accurate ad-inventory forecasts for live planning</div></div>
-      <div><div class="k">Key outcome</div><div class="v">12% MAPE, deployed to production</div></div>
+      <div><div class="k">Role</div><div class="v">Data Scientist Intern, working on the forecasting pipeline</div></div>
+      <div><div class="k">Goal</div><div class="v">Ad-inventory forecasts for daily planning</div></div>
       <div><div class="k">Context</div><div class="v">MiQ Digital · Bangalore, India</div></div>
     </div>
     <div class="mx">
-      <div><div class="n">12<span class="y">%</span></div><div class="l">MAPE — accurate enough to drive live inventory planning</div></div>
-      <div><div class="n">3</div><div class="l">model families compared head-to-head: XGBoost · GBR · SARIMAX</div></div>
-      <div><div class="n">LIVE</div><div class="l">deployed to production — real decisions ran on these forecasts</div></div>
+      <div><div class="n">12<span class="y">%</span></div><div class="l">MAPE on ad-inventory forecasts</div></div>
     </div>
   </header>
 
+  <!-- ===== Problem ===== -->
+
   <section class="pj" id="problem">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> problem.md</div></div>
-    <h2>Inventory planning is only as good as its forecast</h2>
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>Inventory planning depends on the forecast</h2>
     <div class="prose">
-      <p>Ad inventory swings with <b>seasonality, holidays, and campaign cycles</b>. Underforecast and you leave money on the table; overforecast and you overcommit. The business needed forecasts it could plan against daily.</p>
+      <p>Ad inventory varies with seasonality, holidays and campaign cycles. Forecast too low and sellable inventory goes unused; forecast too high and you commit inventory that isn't there. Planning ran against the forecast every day.</p>
     </div>
   </section>
+
+  <!-- ===== Approach ===== -->
 
   <section class="pj" id="approach">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">./approach.sh</span></div></div>
+    <div class="sh"><div class="label">Approach</div></div>
     <div class="steps">
-      <div><span class="sn">01</span><span class="st">Built production pipelines comparing <b>XGBoost, GBR, and SARIMAX</b> on equal footing.</span></div>
-      <div><span class="sn">02</span><span class="st">Engineered <b>seasonality and holiday-calendar features</b> that carried most of the accuracy gain.</span></div>
-      <div><span class="sn">03</span><span class="st">Reached <b>12% MAPE</b> and <b>deployed for live inventory planning</b>.</span></div>
+      <div><span class="sn">01</span><span class="st">Built pipelines comparing <b>XGBoost</b>, <b>GBR</b> and <b>SARIMAX</b> on the same data.</span></div>
+      <div><span class="sn">02</span><span class="st">Engineered <b>seasonality</b> and <b>holiday-calendar</b> features, which carried most of the accuracy gain.</span></div>
+      <div><span class="sn">03</span><span class="st">Reached <b>12% MAPE</b> and deployed the forecasts to production.</span></div>
     </div>
   </section>
 
+  <!-- ===== Results ===== -->
+
   <section class="pj" id="results">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
-    <ul class="res-list">
-        <li><b>12% MAPE</b> on ad-inventory forecasts</li>
-        <li><b>Deployed to production</b> — used for live planning decisions</li>
-        <li>Industry experience: real data, real stakeholders, real deadlines</li>
-      </ul>
+    <div class="sh"><div class="label">Results</div></div>
+    <ul class="res-list res-list--done">
+      <li>12% MAPE on ad-inventory forecasts.</li>
+      <li>Deployed to production for inventory planning.</li>
+    </ul>
   </section>
 
+  <!-- ===== Skills demonstrated ===== -->
+
   <section class="pj" id="skills">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">grep</span> -r skills</div></div>
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
     <div class="sk">
       <span class="chip">time-series forecasting</span><span class="chip">XGBoost</span><span class="chip">SARIMAX</span><span class="chip">feature engineering</span><span class="chip">production deployment</span><span class="chip">stakeholder delivery</span>
     </div>
   </section>
+
+  <!-- ===== Footer: back / next project, contact ===== -->
 
   <footer class="pj-foot" id="contact">
     <div class="pj-next">
@@ -89,7 +106,7 @@
       <a href="rgbd-range.html"><span class="k">Next project →</span><span class="t">RGB-D Detection with Metric Range</span></a>
     </div>
     <div class="pj-cta">
-      <span class="mono">Research rigor + production habits.</span>
+      <span class="mono">Contact</span>
       <div class="links">
         <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
         <a class="btn" href="https://linkedin.com/in/mjaivanth" target="_blank" rel="noopener">linkedin <span class="arr">↗</span></a>
@@ -99,30 +116,10 @@
 </div>
 </div>
 
-<script>
-(function(){
-  var items = Array.prototype.slice.call(document.querySelectorAll('.toc-item'));
-  var targets = items.map(function(a){ return document.getElementById(a.dataset.target); }).filter(Boolean);
-  var fill = document.querySelector('.toc-fill');
-
-  function onScroll(){
-    var y = window.scrollY + window.innerHeight * 0.3;
-    var activeIdx = 0;
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i].offsetTop <= y) activeIdx = i;
-    }
-    items.forEach(function(a, i){ a.classList.toggle('active', i === activeIdx); });
-
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
-    if (fill) fill.style.height = (pct * 100) + '%';
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
-})();
-</script>
-
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
 </body>
 </html>

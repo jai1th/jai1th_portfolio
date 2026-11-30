@@ -3,97 +3,125 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>RGB-D Detection with Metric Range — Jaivanth Melanaturu</title>
-<meta name="description" content="RGB-D object detection with metric range estimation on a Raspberry Pi 5 — YOLO11n via ONNX Runtime in C++, 90–110 ms per frame at 640x640 on CPU, depth aligned to colour with Orbbec SDK v2." />
-<link rel="stylesheet" href="../style.css" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>RGB-D Detection with Metric Range | Jaivanth Melanaturu</title>
+<meta name="description" content="RGB-D object detection with metric range on a Raspberry Pi 5: YOLO11n through ONNX Runtime in C++, 90–110 ms per frame at 640x640 on the CPU, with depth aligned to colour using Orbbec SDK v2." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
 
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
 <div class="bar">
   <span class="dots"><i></i><i></i><i></i></span>
-  <span class="path">~/jaivanth/work/<b>rgbd-range</b></span>
-  <nav>
-    <a href="../index.html#work">← all work</a>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">rgbd-range</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
     <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
   </nav>
 </div>
 
 <div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
 <nav class="toc" aria-label="Page sections">
   <div class="toc-line"><div class="toc-fill"></div></div>
-  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>README</a>
-  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>problem.md</a>
-  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>approach.sh</a>
-  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>results.json</a>
-  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>skills</a>
-  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>contact</a>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>Approach</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Limitations</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
 </nav>
 
 <div class="wrap-page">
 
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
   <header class="pj-hero" id="top">
-    <div class="cmd" style="padding-top:40px"><span class="p">$</span> <span class="c">cat</span> rgbd-range/README.md<span class="cur"></span></div>
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> rgbd-range/README.md<span class="cur"></span></div>
     <div class="kick">Independent Project · July – August 2026</div>
-    <h1>How far away is it? Detection plus metric range on a Raspberry Pi 5</h1>
-    <p class="sub">A C++ RGB-D pipeline that detects objects with YOLO11n and reads a real distance for each one — running on the Pi 5 CPU, with no GPU anywhere in the loop.</p>
+    <h1 class="vt-rgbd-range">Object detection with metric range on a Raspberry Pi 5 CPU</h1>
+    <p class="sub">A C++ RGB-D pipeline that detects objects with YOLO11n and reads a distance for each one from an aligned depth frame. It all runs on the Pi 5 CPU, with no GPU.</p>
 
     <div class="ov">
-      <div><div class="k">Role</div><div class="v">Solo — end-to-end: model export, C++ pipeline, depth alignment</div></div>
+      <div><div class="k">Role</div><div class="v">Solo project: model export, C++ pipeline and depth alignment</div></div>
       <div><div class="k">Goal</div><div class="v">A metric range per detection on CPU-only hardware</div></div>
-      <div><div class="k">Key outcome</div><div class="v">90–110 ms per frame at 640x640 on the Pi 5 CPU — roughly every third frame of a 30 FPS stream</div></div>
       <div><div class="k">Stack</div><div class="v">C++ · YOLO11n · ONNX Runtime · Orbbec SDK v2 · Orbbec Gemini 335 · Raspberry Pi 5</div></div>
     </div>
     <div class="mx">
-      <div><div class="n">90–110<span class="y">ms</span></div><div class="l">per frame at 640x640 — YOLO11n via ONNX Runtime on the Raspberry Pi 5 CPU, no GPU</div></div>
-      <div><div class="n">1 in 3</div><div class="l">frames processed against a 30 FPS stream — not real-time frame-for-frame</div></div>
-      <div><div class="n">C++</div><div class="l">no Python interpreter in the frame loop on CPU-only hardware</div></div>
+      <div><div class="n">90–110<span class="y">ms</span></div><div class="l">per frame at 640x640, YOLO11n through ONNX Runtime on the Raspberry Pi 5 CPU (no GPU)</div></div>
+      <div><div class="n">1 in 3</div><div class="l">frames processed from a 30 FPS stream, so it doesn't keep up frame for frame</div></div>
     </div>
   </header>
 
+  <!-- ===== Problem ===== -->
+
   <section class="pj" id="problem">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> problem.md</div></div>
-    <h2>A bounding box doesn't tell you how far away anything is</h2>
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>A bounding box doesn't tell you how far away something is</h2>
     <div class="prose">
-      <p>Detection gives you a box in pixels. Anything downstream that has to act — stop, approach, sort — needs a <b>distance in metres</b>. An RGB-D camera has that information in a second stream, but joining the two means the depth frame has to be registered to the colour frame, and the whole thing has to fit inside a CPU budget on a <b>Raspberry Pi 5 with no GPU</b>.</p>
+      <p>Detection gives a box in pixels. Anything that has to act on a detection, whether it stops, approaches or sorts, needs a distance in metres. An RGB-D camera has that in a second stream, but the depth frame has to be registered to the colour frame, and the loop has to fit a CPU budget on a Raspberry Pi 5 with no GPU.</p>
     </div>
   </section>
+
+  <!-- ===== Approach ===== -->
 
   <section class="pj" id="approach">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">./approach.sh</span></div></div>
+    <div class="sh"><div class="label">Approach</div></div>
     <div class="steps">
-      <div><span class="sn">01</span><span class="st">Built the whole frame loop in <b>C++</b> — no Python interpreter in the loop on CPU-only hardware.</span></div>
-      <div><span class="sn">02</span><span class="st">Ran <b>YOLO11n through ONNX Runtime</b> on the Pi 5 CPU, exporting the <b>bare forward pass</b> rather than a graph with post-processing baked in.</span></div>
-      <div><span class="sn">03</span><span class="st">Decoded the raw output tensor in C++ outside the model graph — <b>confidence threshold, box-format conversion and NMS written by hand</b>. Kept out of the graph for runtime control of the threshold, easier debugging and predictable memory; this was a control decision, not a measured speed optimization.</span></div>
-      <div><span class="sn">04</span><span class="st">Aligned the depth frame to colour via the <b>Orbbec SDK v2</b>, then read depth at each box centre for a <b>metric range per detection</b>. Alignment is the load-bearing part — with an unregistered depth frame, the pixel you read is not the pixel you detected.</span></div>
-      <div><span class="sn">05</span><span class="st">Measured the loop at <b>90–110 ms per frame at 640x640</b> on the Pi 5 CPU against a <b>30 FPS</b> camera stream — roughly every third frame gets processed.</span></div>
+      <div><span class="sn">01</span><span class="st">Built the frame loop in <b>C++</b>, with no Python in the loop.</span></div>
+      <div><span class="sn">02</span><span class="st">Ran <b>YOLO11n through ONNX Runtime</b> on the Pi 5 CPU, exporting the bare forward pass rather than a graph with post-processing included.</span></div>
+      <div><span class="sn">03</span><span class="st">Decoded the raw output tensor in C++ outside the model graph, writing the confidence threshold, box-format conversion and <b>NMS by hand</b>. I did this to control the threshold at runtime, make debugging easier and keep memory use predictable. It was a design choice, not a measured speed-up.</span></div>
+      <div><span class="sn">04</span><span class="st"><b>Aligned depth to colour</b> with Orbbec SDK v2, then read depth at each box centre. Without that alignment, the depth pixel you read isn't the one that was detected.</span></div>
+      <div><span class="sn">05</span><span class="st">Measured the loop at <b>90–110 ms per frame</b> at 640x640 against a 30 FPS stream, so roughly every third frame gets processed.</span></div>
     </div>
   </section>
 
+  <!-- ===== Results ===== -->
+
   <section class="pj" id="results">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
+    <div class="sh"><div class="label">Results</div></div>
     <ul class="res-list">
-        <li><b>90–110 ms per frame</b> at 640x640 input on the <b>Raspberry Pi 5 CPU</b>, no GPU</li>
-        <li>Against a 30 FPS stream that is <b>roughly every third frame</b> — real-time only with that qualifier attached</li>
-        <li><b>Metric range per detection</b> from a depth frame aligned to colour with Orbbec SDK v2</li>
-        <li>Detection post-processing — threshold, box conversion, NMS — <b>hand-written in C++ outside the model graph</b>, for runtime threshold control, debuggability and predictable memory</li>
-        <li><b>Limitation:</b> range is read at a single point, the box centre — a detection whose centre lands on background rather than on the object returns the wrong range</li>
-      </ul>
+      <li>90–110 ms per frame at 640x640 input on the Raspberry Pi 5 CPU, no GPU.</li>
+      <li>Against a 30 FPS stream, roughly every third frame is processed.</li>
+      <li>Metric range per detection from depth aligned to colour (Orbbec SDK v2).</li>
+      <li>Post-processing (threshold, box conversion and NMS) runs in C++ outside the model graph.</li>
+    </ul>
   </section>
 
+  <!-- ===== Limitations ===== -->
+
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Limitations</div></div>
+    <ul class="res-list res-list--gaps">
+      <li>Range is read at a single point, the box centre. If the centre lands on background rather than the object, the range is wrong.</li>
+    </ul>
+  </section>
+
+  <!-- ===== Skills demonstrated ===== -->
+
   <section class="pj" id="skills">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">grep</span> -r skills</div></div>
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
     <div class="sk">
       <span class="chip">C++</span><span class="chip">YOLO11n</span><span class="chip">ONNX Runtime</span><span class="chip">tensor decoding · NMS</span><span class="chip">Orbbec SDK v2</span><span class="chip">RGB-D depth alignment</span><span class="chip">Raspberry Pi 5</span><span class="chip">CPU edge inference</span>
     </div>
   </section>
 
+  <!-- ===== Footer: back / next project, contact ===== -->
+
   <footer class="pj-foot" id="contact">
     <div class="pj-next">
       <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
-      <a href="vlm-robotics.html"><span class="k">Next project →</span><span class="t">VLM &amp; Robotics Integration</span></a>
+      <a href="wastesep.html"><span class="k">Next project →</span><span class="t">WasteSep: Fine-tuning a VLM to Sort Waste</span></a>
     </div>
     <div class="pj-cta">
-      <span class="mono">No public repo — happy to walk through the code.</span>
+      <span class="mono">No public repo, but I'm happy to walk through the code.</span>
       <div class="links">
         <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
       </div>
@@ -102,30 +130,10 @@
 </div>
 </div>
 
-<script>
-(function(){
-  var items = Array.prototype.slice.call(document.querySelectorAll('.toc-item'));
-  var targets = items.map(function(a){ return document.getElementById(a.dataset.target); }).filter(Boolean);
-  var fill = document.querySelector('.toc-fill');
-
-  function onScroll(){
-    var y = window.scrollY + window.innerHeight * 0.3;
-    var activeIdx = 0;
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i].offsetTop <= y) activeIdx = i;
-    }
-    items.forEach(function(a, i){ a.classList.toggle('active', i === activeIdx); });
-
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
-    if (fill) fill.style.height = (pct * 100) + '%';
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
-})();
-</script>
-
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
 </body>
 </html>

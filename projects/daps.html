@@ -3,98 +3,116 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DAPS — Parking-Space Detection — Jaivanth Melanaturu</title>
-<meta name="description" content="Instance segmentation of occupied vs open parking spaces with Mask R-CNN — 0.86 avg IoU and 0.90 precision/recall on a held-out test split (75/15/10), no per-space hardware sensors." />
-<link rel="stylesheet" href="../style.css" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>DAPS: Parking-Space Detection | Jaivanth Melanaturu</title>
+<meta name="description" content="Instance segmentation of occupied and open parking spaces with Mask R-CNN. 0.86 average IoU and 0.90 precision and recall on a held-out test split (75/15/10)." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
 
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
 <div class="bar">
   <span class="dots"><i></i><i></i><i></i></span>
-  <span class="path">~/jaivanth/work/<b>daps</b></span>
-  <nav>
-    <a href="../index.html#work">← all work</a>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">daps</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
     <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
   </nav>
 </div>
 
 <div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
 <nav class="toc" aria-label="Page sections">
   <div class="toc-line"><div class="toc-fill"></div></div>
-  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>README</a>
-  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>problem.md</a>
-  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>approach.sh</a>
-  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>results.json</a>
-  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>skills</a>
-  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>contact</a>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>Approach</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
 </nav>
 
 <div class="wrap-page">
 
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
   <header class="pj-hero" id="top">
-    <div class="cmd" style="padding-top:40px"><span class="p">$</span> <span class="c">cat</span> daps/README.md<span class="cur"></span></div>
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> daps/README.md<span class="cur"></span></div>
     <div class="kick">Independent Project · October 2024</div>
-    <h1>Parking occupancy from a camera — no per-space sensors required</h1>
-    <p class="sub">DAPS instance-segments occupied vs. open parking spaces straight from existing lot cameras, replacing per-space hardware.</p>
+    <h1 class="vt-daps">Parking-space occupancy from lot cameras with Mask R-CNN</h1>
+    <p class="sub">Finds occupied and open parking spaces in images from existing lot cameras, using instance segmentation instead of a sensor in every space.</p>
 
     <div class="ov">
-      <div><div class="k">Role</div><div class="v">Solo — end-to-end: data, training, evaluation</div></div>
-      <div><div class="k">Goal</div><div class="v">Detect open spaces without installing per-space sensors</div></div>
-      <div><div class="k">Key outcome</div><div class="v">0.86 avg IoU · 0.90 precision/recall on the held-out test split</div></div>
+      <div><div class="k">Role</div><div class="v">Solo project: data, training and evaluation</div></div>
+      <div><div class="k">Goal</div><div class="v">Tell which spaces are taken from camera images alone</div></div>
       <div><div class="k">Stack</div><div class="v">Python · PyTorch · Mask R-CNN (ResNet50-FPN)</div></div>
     </div>
     <div class="mx">
-      <div><div class="n">0.86</div><div class="l">average IoU on the held-out test split — occupied vs open spaces</div></div>
+      <div><div class="n">0.86</div><div class="l">average IoU on the held-out test split, occupied vs. open spaces</div></div>
       <div><div class="n">0.90</div><div class="l">precision and recall on the same test split</div></div>
-      <div><div class="n">12,416</div><div class="l">lot-camera images · 75/15/10 train/val/test split</div></div>
     </div>
   </header>
 
+  <!-- ===== Problem ===== -->
+
   <section class="pj" id="problem">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> problem.md</div></div>
-    <h2>Hardware sensors don't scale; cameras are already there</h2>
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>Turning angled camera views into per-space occupancy</h2>
     <div class="prose">
-      <p>Per-space occupancy sensors cost money for every single spot. Lots already have cameras — the problem is turning oblique, overlapping views into <b>per-space occupancy</b>, which needs instance segmentation, not just detection.</p>
+      <p>A sensor in every parking space costs money per spot, and many lots already have cameras. Those cameras see the lot at an angle and the spaces overlap, so telling them apart needs instance segmentation rather than bounding boxes.</p>
     </div>
   </section>
+
+  <!-- ===== Approach ===== -->
 
   <section class="pj" id="approach">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">./approach.sh</span></div></div>
+    <div class="sh"><div class="label">Approach</div></div>
     <div class="steps">
-      <div><span class="sn">01</span><span class="st">Adapted <b>Mask R-CNN (ResNet50-FPN)</b> to instance-segment occupied vs open spaces from lot cameras.</span></div>
-      <div><span class="sn">02</span><span class="st">Trained and evaluated on <b>12,416 images</b> of real lots under a <b>75/15/10 train/val/test split</b>.</span></div>
-      <div><span class="sn">03</span><span class="st">Reached <b>0.86 avg IoU and 0.90 precision/recall</b> on the held-out test split — with zero added hardware per space.</span></div>
+      <div><span class="sn">01</span><span class="st">Adapted <b>Mask R-CNN (ResNet50-FPN)</b> to instance-segment occupied and open spaces.</span></div>
+      <div><span class="sn">02</span><span class="st">Trained and evaluated on <b>12,416</b> lot-camera images with a <b>75/15/10</b> train/val/test split.</span></div>
+      <div><span class="sn">03</span><span class="st">Measured <b>0.86 average IoU</b> and <b>0.90 precision/recall</b> on the test split.</span></div>
     </div>
   </section>
 
+  <!-- ===== Results ===== -->
+
   <section class="pj" id="results">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
+    <div class="sh"><div class="label">Results</div></div>
     <div class="res">
-      <ul>
-        <li><b>0.86 average IoU</b>, <b>0.90 precision/recall</b> on occupied-vs-open segmentation, held-out test split</li>
-        <li>Works from <b>existing lot cameras</b> — no per-space sensor install</li>
-        <li>Solo project — full pipeline from data to evaluation</li>
+      <ul class="res-list res-list--done">
+        <li>0.86 average IoU and 0.90 precision and recall for occupied vs. open spaces on the held-out test split.</li>
+        <li>Works from existing camera images, with no hardware in each space.</li>
       </ul>
       <div>
-        <img src="../assets/daps-2.jpg" alt="Parking lot with per-space occupancy — colored instance masks, space-empty / space-occupied labels" style="width:100%; border:1px solid var(--line); display:block;" />
-        <div class="figcap" style="margin-bottom:14px;">Fig 1 — per-space occupancy from a single camera view</div>
-        <img src="../assets/daps-1.png" alt="Wide parking-lot view with instance masks and occupancy confidence scores" style="width:100%; border:1px solid var(--line); display:block;" />
-        <div class="figcap">Fig 2 — dense lot, occupied vs open with confidence scores</div>
+        <img class="fig" width="550" height="335" src="../assets/daps-2.jpg" alt="Parking lot with per-space occupancy: colored instance masks labeled space-empty or space-occupied" />
+        <div class="figcap">Fig 1. Per-space occupancy from a single camera view</div>
+        <img class="fig" width="932" height="377" src="../assets/daps-1.png" alt="Wide parking-lot view with instance masks and occupancy confidence scores" />
+        <div class="figcap">Fig 2. A dense lot, occupied vs. open, with confidence scores</div>
       </div>
     </div>
   </section>
 
+  <!-- ===== Skills demonstrated ===== -->
+
   <section class="pj" id="skills">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">grep</span> -r skills</div></div>
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
     <div class="sk">
       <span class="chip">instance segmentation</span><span class="chip">Mask R-CNN</span><span class="chip">ResNet50-FPN</span><span class="chip">PyTorch</span><span class="chip">dataset curation</span><span class="chip">model evaluation</span>
     </div>
   </section>
 
+  <!-- ===== Footer: back / next project, contact ===== -->
+
   <footer class="pj-foot" id="contact">
     <div class="pj-next">
       <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
-      <a href="feral-animal.html"><span class="k">Next project →</span><span class="t">Feral Animal Detection &amp; Deterrence</span></a>
+      <a href="feral-animal.html"><span class="k">Next project →</span><span class="t">Nighttime Animal Detection &amp; Deterrence</span></a>
     </div>
     <div class="pj-cta">
       <span class="mono">More at github.com/jai1th</span>
@@ -107,30 +125,10 @@
 </div>
 </div>
 
-<script>
-(function(){
-  var items = Array.prototype.slice.call(document.querySelectorAll('.toc-item'));
-  var targets = items.map(function(a){ return document.getElementById(a.dataset.target); }).filter(Boolean);
-  var fill = document.querySelector('.toc-fill');
-
-  function onScroll(){
-    var y = window.scrollY + window.innerHeight * 0.3;
-    var activeIdx = 0;
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i].offsetTop <= y) activeIdx = i;
-    }
-    items.forEach(function(a, i){ a.classList.toggle('active', i === activeIdx); });
-
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
-    if (fill) fill.style.height = (pct * 100) + '%';
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
-})();
-</script>
-
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
 </body>
 </html>

@@ -1,1 +1,14 @@
+# local notes
 update_spec.md
+
+# Node tooling (not used by the site)
+node_modules/
+
+# original, uncompressed WasteSep videos and the raw asset bundle.
+# The site uses the small web copies in assets/wsep_assets/clips/.
+assets/wsep_assets/*.mp4
+assets/wastesep_portfolio_assets.zip
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db

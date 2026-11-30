@@ -3,106 +3,165 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Cross-Dataset AI-Video Detection — Jaivanth Melanaturu</title>
-<meta name="description" content="M.S. thesis: a spatiotemporal detector for AI-generated video that generalizes to unseen generators — 81% AUROC held-out, +15% over baseline." />
-<link rel="stylesheet" href="../style.css" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Cross-Dataset AI-Video Detection | Jaivanth Melanaturu</title>
+<meta name="description" content="M.S. thesis: an R(2+1)D detector for AI-generated video, tested on generator families held out from training. 81% AUROC, with per-dataset EER and documented failure cases." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
 
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
 <div class="bar">
   <span class="dots"><i></i><i></i><i></i></span>
-  <span class="path">~/jaivanth/work/<b>video-detection</b></span>
-  <nav>
-    <a href="../index.html#work">← all work</a>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">video-detection</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
     <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
   </nav>
 </div>
 
 <div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
 <nav class="toc" aria-label="Page sections">
   <div class="toc-line"><div class="toc-fill"></div></div>
-  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>README</a>
-  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>problem.md</a>
-  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>approach.sh</a>
-  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>results.json</a>
-  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>skills</a>
-  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>contact</a>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#setup" class="toc-item" data-target="setup"><span class="d"></span>Setup</a>
+  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>Approach</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Failures</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
 </nav>
 
 <div class="wrap-page">
 
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
   <header class="pj-hero" id="top">
-    <div class="cmd" style="padding-top:40px"><span class="p">$</span> <span class="c">cat</span> video-detection/README.md<span class="cur"></span></div>
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> video-detection/README.md<span class="cur"></span></div>
     <div class="kick">M.S. Thesis · Sep 2025 – Apr 2026</div>
-    <h1>Detecting AI-generated video that holds up on generators it has never seen</h1>
-    <p class="sub">Most published detectors ace their training data and quietly collapse on new generators. This thesis measures that failure honestly — then closes the gap.</p>
+    <h1 class="vt-video-detection">Detecting AI-generated video from generators the model was not trained on</h1>
+    <p class="sub">An R(2+1)D video classifier, tested on generator families held out from training. Mixed and SupCon fine-tuning raise held-out AUROC to 81%. The cases where it still fails are listed below.</p>
 
     <div class="ov">
-      <div><div class="k">Role</div><div class="v">Sole researcher — M.S. thesis, University of Michigan</div></div>
-      <div><div class="k">Goal</div><div class="v">Cross-generator generalization for AI-video forensics</div></div>
-      <div><div class="k">Key outcome</div><div class="v">81% AUROC on held-out generators, +15% over baseline</div></div>
+      <div><div class="k">Role</div><div class="v">Sole researcher on an M.S. thesis, University of Michigan</div></div>
+      <div><div class="k">Goal</div><div class="v">Cross-generator generalization for AI-video detection</div></div>
       <div><div class="k">Artifact</div><div class="v"><a href="https://doi.org/10.7302/dspace/29187" target="_blank" rel="noopener">Published thesis (DOI) ↗</a></div></div>
     </div>
     <div class="mx">
-      <div><div class="n">81<span class="y">%</span></div><div class="l">AUROC on generator families held out from training (+15% vs single-source baseline)</div></div>
-      <div><div class="n">0.219</div><div class="l">lowest EER — DVF under mixed fine-tuning; DVF stays the most stable across all configs</div></div>
-      <div><div class="n">~30k</div><div class="l">videos · 7 generator families · trained on Great Lakes HPC via SLURM</div></div>
+      <div><div class="n">81<span class="y">%</span></div><div class="l">AUROC on generator families held out from training · +15% vs single-source baseline</div></div>
+      <div><div class="n">0.491</div><div class="l">false-positive rate on real YouTube videos, the largest failure (see Failures)</div></div>
+      <div><div class="n">~30k</div><div class="l">videos · 7 generator families · 3 evaluation datasets</div></div>
     </div>
   </header>
 
+  <!-- ===== Problem ===== -->
+
   <section class="pj" id="problem">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> problem.md</div></div>
-    <h2>The generalization failure most detectors hide</h2>
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>In-domain scores overstate how well detectors transfer</h2>
     <div class="prose">
-      <p>AI-video detectors are usually evaluated on the same generators they were trained on — where scores look great. On unseen generators, performance collapses. Worse, datasets carry <b>shortcuts</b> (frame-count, resolution) that inflate in-domain scores while destroying transfer. A detector that only works on last year's generators is useless in production.</p>
+      <p>AI-video detectors are usually tested on videos from the same generators they were trained on. On generators held out from training, performance drops.</p>
+      <p>Datasets also carry shortcuts, such as frame count, resolution and file naming, that a model can learn instead of the artifacts of generation. Shortcuts raise in-domain scores and do not transfer.</p>
     </div>
   </section>
+
+  <!-- ===== Evaluation setup ===== -->
+
+  <section class="pj" id="setup">
+    <div class="sh"><div class="label">Evaluation setup</div></div>
+    <table class="tbl tbl--kv">
+      <tbody>
+        <tr><th>Model</th><td>R(2+1)D spatiotemporal CNN on video frames (no audio)</td></tr>
+        <tr><th>Data</th><td>~30K videos from 7 generator families</td></tr>
+        <tr><th>Eval datasets</th><td>DVF, GenVid (GVD), AEGIS</td></tr>
+        <tr><th>Protocol</th><td>Generator families held out from training are used only for testing</td></tr>
+        <tr><th>Metrics</th><td>AUROC · EER · FPR on real videos · FNR on generated videos</td></tr>
+        <tr><th>Compute</th><td>Great Lakes HPC cluster · SLURM · PyTorch</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== Approach ===== -->
 
   <section class="pj" id="approach">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">./approach.sh</span></div></div>
+    <div class="sh"><div class="label">Approach</div></div>
     <div class="steps">
-      <div><span class="sn">01</span><span class="st">Built a <b>spatiotemporal R(2+1)D detector</b> and evaluated across 7 generator families (~30K videos) with held-out generators — the honest protocol.</span></div>
-      <div><span class="sn">02</span><span class="st">Audited <b>per-generator AUROC</b> during fine-tuning and traced degradation to <b>catastrophic forgetting</b>.</span></div>
-      <div><span class="sn">03</span><span class="st">Reduced it with <b>mixed fine-tuning, generator-aware sampling, and SupCon fine-tuning</b>.</span></div>
-      <div><span class="sn">04</span><span class="st">Neutralized dataset shortcuts via preprocessing — resolution standardization, temporal windowing, center crop, frame normalization, filename hashing — and <b>confirmed with Grad-CAM</b> that the model stopped using them.</span></div>
-      <div><span class="sn">05</span><span class="st">Prioritized <b>EER over raw accuracy</b> to reflect real deployment trade-offs.</span></div>
+      <div><span class="sn">01</span><span class="st">Trained an R(2+1)D detector and evaluated it with generator families held out from training.</span></div>
+      <div><span class="sn">02</span><span class="st">Tracked per-generator AUROC during fine-tuning. Performance on earlier generators dropped as new ones were added; I traced this to <b>catastrophic forgetting</b>.</span></div>
+      <div><span class="sn">03</span><span class="st">Compared target-only fine-tuning with <b>mixed fine-tuning</b>, <b>generator-aware sampling</b> and <b>supervised contrastive (SupCon) fine-tuning</b>.</span></div>
+      <div><span class="sn">04</span><span class="st">Removed dataset shortcuts in preprocessing: resolution standardization, temporal windowing, center crop, frame normalization, filename hashing. Inspected Grad-CAM maps to check the model no longer attended to them.</span></div>
+      <div><span class="sn">05</span><span class="st">Used EER rather than raw accuracy as the main comparison metric.</span></div>
     </div>
   </section>
 
+  <!-- ===== Results ===== -->
+
   <section class="pj" id="results">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
-    <ul style="list-style:none; margin:0 0 32px; padding:0; max-width:62ch;">
-      <li style="padding:12px 0 12px 26px; border-bottom:1px solid var(--line); position:relative; font-size:16.5px; color:var(--text-2);"><span style="position:absolute; left:0; color:var(--acc); font-family:var(--mono);">+</span><b style="color:var(--text)">81% AUROC</b> on generator families held out from training — <b style="color:var(--text)">+15%</b> over a single-source baseline</li>
-      <li style="padding:12px 0 12px 26px; border-bottom:1px solid var(--line); position:relative; font-size:16.5px; color:var(--text-2);"><span style="position:absolute; left:0; color:var(--acc); font-family:var(--mono);">+</span><b style="color:var(--text)">DVF reaches the lowest EER of the three datasets</b> — and mixed fine-tuning drives it down to <b style="color:var(--text)">0.219</b></li>
-      <li style="padding:12px 0 12px 26px; border-bottom:1px solid var(--line); position:relative; font-size:16.5px; color:var(--text-2);"><span style="position:absolute; left:0; color:var(--acc); font-family:var(--mono);">+</span>Shortcut removal verified with Grad-CAM — scores reflect real signal, not dataset artifacts</li>
-      <li style="padding:12px 0 12px 26px; position:relative; font-size:16.5px; color:var(--text-2);"><span style="position:absolute; left:0; color:var(--acc); font-family:var(--mono);">+</span>Published as an open-access thesis (University of Michigan)</li>
+    <div class="sh"><div class="label">Results</div></div>
+    <h2>EER by fine-tuning configuration</h2>
+    <table class="tbl">
+      <thead><tr><th>Fine-tuning config</th><th class="num">DVF</th><th class="num">GenVid</th><th class="num">AEGIS</th></tr></thead>
+      <tbody>
+        <tr><th>DVF·Target</th><td class="num">0.412</td><td class="num">0.450</td><td class="num">0.250</td></tr>
+        <tr><th>GVD·Target</th><td class="num">0.375</td><td class="num">0.232</td><td class="num">0.318</td></tr>
+        <tr><th>DVF·Mixed</th><td class="num">0.225</td><td class="num">0.255</td><td class="num">0.268</td></tr>
+        <tr><th>GVD·Mixed</th><td class="num">0.219</td><td class="num">0.103</td><td class="num">0.366</td></tr>
+      </tbody>
+    </table>
+    <p class="tnote">EER by evaluation dataset (columns) and fine-tuning configuration (rows). Lower is better.</p>
+    <ul class="res-list">
+      <li>Mixed fine-tuning lowers EER on DVF: 0.412 → 0.225 (DVF·Target → DVF·Mixed) and 0.375 → 0.219 (GVD·Target → GVD·Mixed).</li>
+      <li>GenVid reaches the lowest EER measured, 0.103, under GVD·Mixed.</li>
+      <li>AEGIS gets worse under mixed fine-tuning: 0.250 → 0.268 and 0.318 → 0.366. No configuration is best on all three datasets.</li>
+      <li>81% AUROC on held-out generator families, +15% over a single-source baseline.</li>
     </ul>
+  </section>
 
-    <figure style="margin:0 0 32px;">
-      <img src="../assets/thesis-eer.png" alt="Equal Error Rate by dataset (DVF, GenVid, AEGIS) across target-only and mixed fine-tuning configurations" style="width:100%; border:1px solid var(--line); background:#fff; display:block;" />
-      <figcaption class="figcap" style="margin-top:10px;"><b style="color:var(--text-2)">Fig 1 — EER by evaluation dataset (lower is better).</b> Across configurations, <b style="color:var(--acc)">DVF holds the lowest and most stable EER</b>, bottoming out at 0.219 under mixed fine-tuning — evidence the detector transfers rather than memorizing one generator's artifacts.</figcaption>
-    </figure>
+  <!-- ===== Failures ===== -->
 
-    <figure style="margin:0;">
-      <img src="../assets/thesis-fpr-fnr.png" alt="False-positive rate on real videos and false-negative rate on fake videos by source" style="width:100%; border:1px solid var(--line); background:#fff; display:block;" />
-      <figcaption class="figcap" style="margin-top:10px;"><b style="color:var(--text-2)">Fig 2 — error breakdown (lower is better).</b> FPR on DVF-real is 0.255; FNR on unseen fakes is a minimal 0.118 (Sora) / 0.189 (Kling) — the model rarely lets a generated video through.</figcaption>
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Failures</div></div>
+    <h2>Where it fails</h2>
+    <ul class="res-list res-list--gaps">
+      <li><b>Real YouTube videos:</b> FPR 0.491, so about half of real YouTube videos are classified as generated. FPR on DVF real videos is 0.255.</li>
+      <li><b>Missed generated videos:</b> FNR 0.118 on Sora and 0.189 on Kling.</li>
+      <li><b>Short videos:</b> clips that are too short are missed.</li>
+      <li><b>Heavy compression:</b> heavily compressed videos are missed. Fixing this would need adversarial training, which I didn't do.</li>
+      <li><b>No audio:</b> the model uses video frames only.</li>
+      <li><b>AEGIS:</b> mixed fine-tuning raises EER (table above).</li>
+    </ul>
+    <figure>
+      <img class="fig fig--chart" width="1639" height="447" src="../assets/thesis-fpr-fnr.png" alt="False-positive rate on real videos (DVF 0.255, YouTube 0.491) and false-negative rate on generated videos (Sora 0.118, Kling 0.189)" />
+      <figcaption class="figcap"><b>Fig 1. Error rates by source (lower is better).</b> FPR: real videos classified as generated. FNR: generated videos classified as real.</figcaption>
     </figure>
   </section>
 
+  <!-- ===== Skills demonstrated ===== -->
+
   <section class="pj" id="skills">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">grep</span> -r skills</div></div>
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
     <div class="sk">
       <span class="chip">PyTorch</span><span class="chip">video classification</span><span class="chip">R(2+1)D · spatiotemporal CNNs</span><span class="chip">supervised contrastive learning</span><span class="chip">domain generalization</span><span class="chip">evaluation design</span><span class="chip">Grad-CAM interpretability</span><span class="chip">HPC · SLURM</span><span class="chip">media forensics</span>
     </div>
   </section>
 
+  <!-- ===== Footer: back / next project, contact ===== -->
+
   <footer class="pj-foot" id="contact">
     <div class="pj-next">
       <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
-      <a href="daps.html"><span class="k">Next project →</span><span class="t">DAPS — Parking-Space Detection</span></a>
+      <a href="daps.html"><span class="k">Next project →</span><span class="t">DAPS: Parking-Space Detection</span></a>
     </div>
     <div class="pj-cta">
-      <span class="mono">Want the full story? It's a good interview topic.</span>
+      <span class="mono">Full method and results are in the thesis.</span>
       <div class="links">
         <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
         <a class="btn" href="https://doi.org/10.7302/dspace/29187" target="_blank" rel="noopener">thesis <span class="arr">↗</span></a>
@@ -112,30 +171,10 @@
 </div>
 </div>
 
-<script>
-(function(){
-  var items = Array.prototype.slice.call(document.querySelectorAll('.toc-item'));
-  var targets = items.map(function(a){ return document.getElementById(a.dataset.target); }).filter(Boolean);
-  var fill = document.querySelector('.toc-fill');
-
-  function onScroll(){
-    var y = window.scrollY + window.innerHeight * 0.3;
-    var activeIdx = 0;
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i].offsetTop <= y) activeIdx = i;
-    }
-    items.forEach(function(a, i){ a.classList.toggle('active', i === activeIdx); });
-
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
-    if (fill) fill.style.height = (pct * 100) + '%';
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
-})();
-</script>
-
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
 </body>
 </html>

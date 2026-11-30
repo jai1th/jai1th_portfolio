@@ -3,98 +3,125 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Autonomous Go-Kart Perception — Jaivanth Melanaturu</title>
-<meta name="description" content="Perception lead for an autonomous go-kart: YOLO11 road segmentation at 94% mAP50 on the Roboflow validation split, drivable-corridor geometry, RGB-D fusion, 3 Hz ROS2 output." />
-<link rel="stylesheet" href="../style.css" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Road Segmentation for an Autonomous Go-Kart | Jaivanth Melanaturu</title>
+<meta name="description" content="Computer vision for a student autonomous go-kart: YOLO11 road segmentation (94% mAP50 on the Roboflow validation split), drivable-corridor extraction from masks, depth fusion." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
 
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
 <div class="bar">
   <span class="dots"><i></i><i></i><i></i></span>
-  <span class="path">~/jaivanth/work/<b>kart-perception</b></span>
-  <nav>
-    <a href="../index.html#work">← all work</a>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">kart-perception</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
     <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
   </nav>
 </div>
 
 <div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
 <nav class="toc" aria-label="Page sections">
   <div class="toc-line"><div class="toc-fill"></div></div>
-  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>README</a>
-  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>problem.md</a>
-  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>approach.sh</a>
-  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>results.json</a>
-  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>skills</a>
-  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>contact</a>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#approach" class="toc-item" data-target="approach"><span class="d"></span>Approach</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Limitations</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
 </nav>
 
 <div class="wrap-page">
 
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
   <header class="pj-hero" id="top">
-    <div class="cmd" style="padding-top:40px"><span class="p">$</span> <span class="c">cat</span> kart-perception/README.md<span class="cur"></span></div>
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> kart-perception/README.md<span class="cur"></span></div>
     <div class="kick">Perception Lead · Intelligent Systems Club, UM-Dearborn · Jun 2025 – May 2026</div>
-    <h1>The perception layer that tells an autonomous go-kart where it can drive</h1>
-    <p class="sub">Led perception for a student-built autonomous kart — from road segmentation to a drivable corridor the planner can actually consume, live at 3&nbsp;Hz.</p>
+    <h1 class="vt-kart-perception">Road segmentation and drivable-corridor extraction for an autonomous go-kart</h1>
+    <p class="sub">A YOLO11 segmentation model finds the road. Distance transforms turn the mask into left and right boundaries, and OAK-D depth places them in space. The corridor is published to the planner over ROS2 at 3 Hz.</p>
 
     <div class="ov">
-      <div><div class="k">Role</div><div class="v">Perception Lead — owned the full perception stack on a student team</div></div>
-      <div><div class="k">Goal</div><div class="v">Camera-only drivable-corridor detection, robust to lighting</div></div>
-      <div><div class="k">Key outcome</div><div class="v">94% mAP50 road segmentation on the validation split, corridor published at 3 Hz</div></div>
+      <div><div class="k">Role</div><div class="v">Perception Lead: segmentation model, training data and corridor extraction</div></div>
+      <div><div class="k">Goal</div><div class="v">Give the planner a drivable corridor from camera data</div></div>
       <div><div class="k">Context</div><div class="v">Intelligent Systems Club, University of Michigan-Dearborn</div></div>
     </div>
     <div class="mx">
-      <div><div class="n">94<span class="y">%</span></div><div class="l">mAP50 (91.4% mAP50-95) on the Roboflow validation split — YOLO11 fine-tuned for road segmentation</div></div>
-      <div><div class="n">3<span class="y">×</span></div><div class="l">dataset expansion via augmentation for lighting &amp; viewpoint robustness</div></div>
-      <div><div class="n">3 Hz</div><div class="l">drivable corridor published to the planner as live ROS2 topics</div></div>
+      <div><div class="n">94<span class="y">%</span></div><div class="l">mAP50 (91.4% mAP50-95) · YOLO11 segmentation · Roboflow validation split, not track data</div></div>
+      <div><div class="n">3 <span class="y">Hz</span></div><div class="l">corridor publish rate to the planner (ROS2 topics)</div></div>
     </div>
   </header>
 
+  <!-- ===== Problem ===== -->
+
   <section class="pj" id="problem">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> problem.md</div></div>
-    <h2>A kart needs geometry, not pixels</h2>
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>The planner needs boundaries, not a mask</h2>
     <div class="prose">
-      <p>Raw segmentation masks don't steer a vehicle. The planner needs a <b>drivable corridor</b> — clean left/right boundaries with depth — derived from sparse masks, robust across lighting and viewpoints, delivered on a real-time budget.</p>
+      <p>A segmentation mask only labels road pixels. The planner needs left and right road boundaries with depth, at a steady rate, even when the masks are sparse or broken and the lighting keeps changing.</p>
     </div>
   </section>
+
+  <!-- ===== Approach ===== -->
 
   <section class="pj" id="approach">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">./approach.sh</span></div></div>
+    <div class="sh"><div class="label">Approach</div></div>
     <div class="steps">
-      <div><span class="sn">01</span><span class="st">Fine-tuned <b>YOLO11</b> on a Roboflow road-segmentation dataset expanded <b>3× via augmentation</b> for lighting and viewpoint robustness → <b>94% mAP50, 91.4% mAP50-95</b>.</span></div>
-      <div><span class="sn">02</span><span class="st">Derived corridor geometry by extracting <b>left/right road boundaries from sparse masks via distance transforms</b>.</span></div>
-      <div><span class="sn">03</span><span class="st">Fused <b>OAK-D W RGB-D depth</b> for kart and bumper localization.</span></div>
-      <div><span class="sn">04</span><span class="st">Published the corridor to the planner as <b>3 Hz ROS2 topics</b> — a stable contract between perception and planning.</span></div>
+      <div><span class="sn">01</span><span class="st">Fine-tuned <b>YOLO11</b> on a Roboflow road-segmentation dataset, augmented to 3× its size for lighting and viewpoint variation.</span></div>
+      <div><span class="sn">02</span><span class="st">Extracted left and right road boundaries from sparse masks with <b>distance transforms</b>.</span></div>
+      <div><span class="sn">03</span><span class="st">Fused <b>OAK-D W</b> RGB-D depth to localize the kart and bumper.</span></div>
+      <div><span class="sn">04</span><span class="st">Published the corridor as <b>ROS2 topics at 3 Hz</b>, which gives perception and planning a fixed interface.</span></div>
     </div>
   </section>
 
+  <!-- ===== Results ===== -->
+
   <section class="pj" id="results">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">cat</span> results.json</div></div>
+    <div class="sh"><div class="label">Results</div></div>
     <div class="res">
-      <ul>
-        <li><b>94% mAP50 / 91.4% mAP50-95</b> road segmentation on the Roboflow validation split</li>
-        <li>On-vehicle behaviour validated by <b>reviewing rosbags recorded at the track</b> across lighting conditions — no annotated track set, no per-condition metrics</li>
-        <li>Sparse masks → <b>clean corridor geometry</b> the planner consumes directly</li>
-        <li>Live on the kart — <b>perception-to-planning pipeline running end-to-end</b></li>
-        <li>Led the perception sub-team; owned architecture and delivery</li>
+      <ul class="res-list">
+        <li>94% mAP50 / 91.4% mAP50-95 on the Roboflow validation split.</li>
+        <li>On the kart, I checked behaviour by reviewing rosbags recorded at the track in different lighting. This was a qualitative check.</li>
+        <li>The pipeline runs on the vehicle, from camera frame to planner topic.</li>
       </ul>
       <div>
-        <img src="../assets/kart-segmentation.png" alt="YOLO11 road segmentation — drivable region overlaid in green" style="width:100%; border:1px solid var(--line); display:block;" />
-        <div class="figcap" style="margin-bottom:14px;">Fig 1 — YOLO11 road segmentation on the kart's camera: drivable region overlay</div>
-        <img src="../assets/kart-vehicle.jpg" alt="The autonomous go-kart with ISC bodywork and roof-mounted perception rig" style="width:100%; border:1px solid var(--line); display:block;" />
-        <div class="figcap" style="margin-bottom:14px;">Fig 2 — the autonomous go-kart (ISC, UM-Dearborn) with roof-mounted perception</div>
-        <img src="../assets/kart-camera.jpg" alt="Close-up of the roof-mounted stereo depth camera and beacon" style="width:100%; border:1px solid var(--line); display:block;" />
-        <div class="figcap">Fig 3 — the OAK-D W stereo depth camera on the perception mast</div>
+        <img class="fig" width="2557" height="1446" src="../assets/kart-segmentation.png" alt="YOLO11 road segmentation with the drivable region overlaid in green" />
+        <div class="figcap">Fig 1. YOLO11 road segmentation on the kart's camera, with the drivable region overlaid</div>
+        <img class="fig" width="4032" height="3024" src="../assets/kart-vehicle.jpg" alt="The autonomous go-kart with ISC bodywork and roof-mounted perception rig" />
+        <div class="figcap">Fig 2. The autonomous go-kart (ISC, UM-Dearborn) with its roof-mounted camera</div>
+        <img class="fig" width="4032" height="3024" src="../assets/kart-camera.jpg" alt="Close-up of the roof-mounted stereo depth camera and beacon" />
+        <div class="figcap">Fig 3. The OAK-D W stereo depth camera on its mast</div>
       </div>
     </div>
   </section>
 
-  <section class="pj" id="skills">
-    <div class="sh"><div class="cmd"><span class="p">$</span> <span class="c">grep</span> -r skills</div></div>
-    <div class="sk">
-      <span class="chip">team leadership</span><span class="chip">YOLO11</span><span class="chip">semantic segmentation</span><span class="chip">data augmentation</span><span class="chip">distance transforms</span><span class="chip">RGB-D sensor fusion</span><span class="chip">OAK-D W</span><span class="chip">ROS2</span><span class="chip">real-time perception</span>
+  <!-- ===== Limitations ===== -->
+
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Limitations</div></div>
+    <div class="prose">
+      <p>The 94% mAP50 comes from a public dataset's validation split, so it may not reflect conditions at the track.</p>
     </div>
   </section>
+
+  <!-- ===== Skills demonstrated ===== -->
+
+  <section class="pj" id="skills">
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
+    <div class="sk">
+      <span class="chip">YOLO11</span><span class="chip">semantic segmentation</span><span class="chip">data augmentation</span><span class="chip">distance transforms</span><span class="chip">RGB-D depth fusion</span><span class="chip">real-time inference</span><span class="chip">team leadership</span>
+    </div>
+  </section>
+
+  <!-- ===== Footer: back / next project, contact ===== -->
 
   <footer class="pj-foot" id="contact">
     <div class="pj-next">
@@ -102,7 +129,7 @@
       <a href="video-detection.html"><span class="k">Next project →</span><span class="t">AI-Generated Video Detection</span></a>
     </div>
     <div class="pj-cta">
-      <span class="mono">Perception & autonomy is where I want to be.</span>
+      <span class="mono">Contact</span>
       <div class="links">
         <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
         <a class="btn" href="https://github.com/jai1th" target="_blank" rel="noopener">github <span class="arr">↗</span></a>
@@ -112,30 +139,10 @@
 </div>
 </div>
 
-<script>
-(function(){
-  var items = Array.prototype.slice.call(document.querySelectorAll('.toc-item'));
-  var targets = items.map(function(a){ return document.getElementById(a.dataset.target); }).filter(Boolean);
-  var fill = document.querySelector('.toc-fill');
-
-  function onScroll(){
-    var y = window.scrollY + window.innerHeight * 0.3;
-    var activeIdx = 0;
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i].offsetTop <= y) activeIdx = i;
-    }
-    items.forEach(function(a, i){ a.classList.toggle('active', i === activeIdx); });
-
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
-    if (fill) fill.style.height = (pct * 100) + '%';
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
-})();
-</script>
-
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
 </body>
 </html>
