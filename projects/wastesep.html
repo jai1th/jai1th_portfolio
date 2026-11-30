@@ -129,10 +129,14 @@
     <div class="prose">
       <p><b>Hallucination on empty regions.</b> The fine-tuned model drew a box on almost every empty image tile, because no training image was ever empty and the reward could not score an empty answer as correct. I changed the reward to give full marks for "nothing" on an empty input and added 15% empty tiles to training. In a controlled experiment, with the success criteria fixed before testing, correct "nothing" answers rose from 0% to 85% (the base model scores 98%), at a cost of about 0.05 whole-image F1. <i>These results are pending an independent recomputation.</i></p>
     </div>
+    <!-- Empty-tile comparison figure, hidden until the image exists.
+         To show it: save the image as assets/wastesep-ft-empty-tiles.png, swap the placeholder
+         <figure> for an <img> (see README), remove this comment wrapper and renumber the figures.
     <div class="fig-block">
       <figure class="fig-ph fig-ph--wide" data-src="../assets/wastesep-ft-empty-tiles.png" data-alt="Empty tile: previous adapter draws phantom boxes, reward-fixed model returns nothing">Image placeholder: ../assets/wastesep-ft-empty-tiles.png</figure>
-      <div class="figcap">Fig 2. The same empty tile: the previous model draws phantom boxes; the reward-fixed model returns nothing</div>
+      <div class="figcap">Fig N. The same empty tile: the previous model draws phantom boxes; the reward-fixed model returns nothing</div>
     </div>
+    -->
   </section>
 
   <!-- ===== The system ===== -->
@@ -148,7 +152,7 @@
     </div>
     <div class="fig-block">
       <img class="fig" width="1344" height="890" src="../assets/wsep_assets/wastesep-sort-flow.png" alt="Diagram: camera, light sensor and depth camera feed a decision step that drives the flap to the green or clear bag" loading="lazy" />
-      <div class="figcap">Fig 3. How one item is sorted: 3 sensors, 1 decision step, 2 bags</div>
+      <div class="figcap">Fig 2. How one item is sorted: 3 sensors, 1 decision step, 2 bags</div>
     </div>
 
     <div class="fig-block clips" data-clips>
@@ -165,7 +169,7 @@
         <button class="clips__tab" role="tab" aria-selected="false" tabindex="-1" data-src="../assets/wsep_assets/clips/togo-box-oil.mp4" data-poster="../assets/wsep_assets/clips/togo-box-oil.jpg" data-label="To-go box with oil"><span class="clips__bar"><i></i></span><span class="n">04</span>To-go box with oil</button>
         <button class="clips__tab" role="tab" aria-selected="false" tabindex="-1" data-src="../assets/wsep_assets/clips/bottle.mp4" data-poster="../assets/wsep_assets/clips/bottle.jpg" data-label="Plastic bottle"><span class="clips__bar"><i></i></span><span class="n">05</span>Plastic bottle</button>
       </div>
-      <div class="figcap">Fig 4. Tray-camera recordings of single items being sorted (15 fps, no audio): <span data-clip-cap>Clean flat tissue</span></div>
+      <div class="figcap">Fig 3. Tray-camera recordings of single items being sorted (15 fps, no audio): <span data-clip-cap>Clean flat tissue</span></div>
     </div>
 
     <div class="prose">
@@ -173,14 +177,14 @@
     </div>
     <div class="fig-block">
       <img class="fig" width="1432" height="716" src="../assets/wsep_assets/wastesep-spectra-contaminants.png" alt="Spectral readings for clean, tomato juice, sauce, water and oil samples on to-go boxes" loading="lazy" />
-      <div class="figcap">Fig 5. Spectral readings for a clean to-go box and boxes with tomato juice, sauce, water and oil. Only oil reads clearly darker than clean. Channels above about 750 nm are ignored.</div>
+      <div class="figcap">Fig 4. Spectral readings for a clean to-go box and boxes with tomato juice, sauce, water and oil. Only oil reads clearly darker than clean. Channels above about 750 nm are ignored.</div>
     </div>
     <div class="prose">
       <p>Every item's footage, spectral reading and decision is recorded. A dashboard compares readings against the clean reference and exports to CSV, JSON or Excel. Before trusting the sensor, I found three silent faults in an 80-reading pilot (duplicate reads, zero readings on dark items, placement-dependent readings) and fixed each one.</p>
     </div>
     <div class="fig-block">
       <img class="fig" width="1600" height="1082" src="../assets/wsep_assets/wastesep-dashboard-spectral.png" alt="Dashboard comparing one item's spectral reading with the clean reference" loading="lazy" />
-      <div class="figcap">Fig 6. Dashboard view of one item's spectral reading against the clean reference</div>
+      <div class="figcap">Fig 5. Dashboard view of one item's spectral reading against the clean reference</div>
     </div>
 
     <details class="build">
