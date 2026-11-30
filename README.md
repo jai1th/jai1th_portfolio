@@ -50,7 +50,7 @@ assets/og.png              1200×630 preview image shown when the site is shared
 
 Always include the image's real `width` and `height` (in pixels). The browser uses them to reserve space, so the page doesn't jump while images load. For several images side by side, wrap the `<img>` tags in `<div class="fig-row">`. For a chart with a white background, add `fig--chart` to the class so it's inverted in dark mode.
 
-**Swap a placeholder for a real image.** WasteSep has one visible dashed placeholder box (`<figure class="fig-ph" ...>`, the empty-tile comparison) and one hidden in an HTML comment (the base vs. fine-tuned model comparison, in the Results section). Each carries the final path in `data-src` and the alt text in `data-alt`. Replace the whole `<figure>` with an `<img>` as above, using those two values. For the hidden one, also remove the comment wrapper and renumber the figure captions.
+**Swap a placeholder for a real image.** WasteSep has two placeholder figures (`<figure class="fig-ph" ...>`), both hidden in HTML comments: the base vs. fine-tuned model comparison (Results section) and the empty-tile comparison (What went wrong section). Each carries the final path in `data-src` and the alt text in `data-alt`. To show one, replace the whole `<figure>` with an `<img>` as above using those two values, remove the comment wrapper, and renumber the figure captions.
 
 **Add a clip to the WasteSep player.** In `projects/wastesep.html`, copy one `<button class="clips__tab" ...>` and set `data-src` (the .mp4), `data-poster` (a still .jpg) and `data-label`. Keep clips short and H.264 encoded so every browser plays them.
 
