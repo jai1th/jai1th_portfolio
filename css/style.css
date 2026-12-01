@@ -392,7 +392,7 @@ section.pj { padding:var(--s7) 0 0; }
 .res li b, .res-list li b { color:var(--text); }
 /* the marker box */
 .res li::before, .res-list li::before { content:"+"; position:absolute; left:0; top:var(--s3); display:flex; align-items:center; justify-content:center; width:20px; height:20px; font-family:var(--mono); font-size:var(--fs-xs); font-weight:700; line-height:1; color:var(--success-ink); background:var(--success-tint); border:1px solid var(--ink); border-radius:var(--radius-sm); }
-.res-list--gaps li::before { content:"–"; color:var(--danger); background:var(--danger-tint); }
+.res-list--gaps li::before { content:"–"; color:var(--muted); background:var(--surface-2); }
 .res-list--done li::before { content:""; background:var(--surface-2); }
 .res-list--done li::after { content:""; position:absolute; left:7px; top:calc(var(--s3) + 4px); width:5px; height:10px; border:solid var(--text); border-width:0 2px 2px 0; transform:rotate(45deg); } /* drawn check mark */
 

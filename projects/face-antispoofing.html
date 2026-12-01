@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Face Anti-Spoofing on a Jetson Nano | Jaivanth Melanaturu</title>
+<meta name="description" content="Edge course project: face anti-spoofing on a Jetson Nano. DeepFace detects faces; SIFT keypoints flag spoofs; AWS IoT Core and Lambda send unauthorized-access alerts." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
+<div class="bar">
+  <span class="dots"><i></i><i></i><i></i></span>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">face-antispoofing</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
+  </nav>
+</div>
+
+<div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
+<nav class="toc" aria-label="Page sections">
+  <div class="toc-line"><div class="toc-fill"></div></div>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#setup" class="toc-item" data-target="setup"><span class="d"></span>Setup</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Limitations</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
+</nav>
+
+<div class="wrap-page">
+
+  <!-- ===== Hero: title, summary, overview box ===== -->
+
+  <header class="pj-hero" id="top">
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> face-antispoofing/README.md<span class="cur"></span></div>
+    <div class="kick">Winter 2025 · CIS 589 Edge Computing, M.S. AI, University of Michigan-Dearborn · Dearborn, MI</div>
+    <h1 class="vt-face-antispoofing">Face anti-spoofing on a Jetson Nano</h1>
+    <p class="sub">An edge system that checks whether a face in front of a camera is a live person or a presentation attack, and sends an email alert when an unauthorized person is seen. Detection and the spoof check run on the device; only the alert goes out over the network.</p>
+
+    <div class="ov">
+      <div><div class="k">Role</div><div class="v">Built for CIS 589 Edge Computing (Winter 2025) in the M.S. in AI: hardware setup, detection pipeline and cloud alerting</div></div>
+      <div><div class="k">Goal</div><div class="v">Detect and reject spoofed face presentations on the device, alert on unauthorized access</div></div>
+      <div><div class="k">Stack</div><div class="v">NVIDIA Jetson Nano · DeepFace · SIFT · OpenCV · PyTorch · MQTT · AWS IoT Core · AWS Lambda · S3</div></div>
+    </div>
+  </header>
+
+  <!-- ===== Problem ===== -->
+
+  <section class="pj" id="problem">
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>Detecting a spoofed face on the device, with only alerts leaving over the network</h2>
+    <div class="prose">
+      <p>The system can't send raw frames to a server for analysis: the spoof check runs locally on the Jetson. The only outbound traffic is the alert, which goes through MQTT to AWS IoT Core when an unauthorized person is detected.</p>
+    </div>
+  </section>
+
+  <!-- ===== Setup ===== -->
+
+  <section class="pj" id="setup">
+    <div class="sh"><div class="label">Setup</div></div>
+    <div class="steps">
+      <div><span class="sn">01</span><span class="st"><b>Frame ingestion:</b> camera frames are piped to the Jetson Nano over MQTT.</span></div>
+      <div><span class="sn">02</span><span class="st"><b>Face detection and identification:</b> DeepFace, a pre-built library, finds the face in the frame and identifies it. This was integration work, not model training.</span></div>
+      <div><span class="sn">03</span><span class="st"><b>Spoof check:</b> SIFT keypoint analysis on the detected face region classifies the face region as genuine or spoofed.</span></div>
+      <div><span class="sn">04</span><span class="st"><b>Alerting:</b> results are published over MQTT to AWS IoT Core. An AWS Lambda function emails the user when an unauthorized person is detected.</span></div>
+      <div><span class="sn">05</span><span class="st"><b>Framework path:</b> prototyped in TensorFlow, then moved the deployed path to PyTorch and OpenCV. <!-- TODO: reason for the TF to PyTorch move --> Code was stored in S3.</span></div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+
+  <section class="pj" id="results">
+    <div class="sh"><div class="label">Results</div></div>
+    <h2>Qualitative evaluation only</h2>
+    <div class="prose">
+      <!-- TODO: quantitative results: on-device FPS, per-frame latency, spoof-detection accuracy, test set size -->
+      <p>This project was evaluated qualitatively. No on-device FPS, per-frame latency or spoof-detection accuracy numbers are reported here.</p>
+    </div>
+  </section>
+
+  <!-- ===== Limitations ===== -->
+
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Limitations</div></div>
+    <ul class="res-list res-list--gaps">
+      <li>No quantitative evaluation is reported.</li>
+      <li>The spoof check uses SIFT keypoint analysis rather than a trained anti-spoofing model.</li>
+      <li>Face detection and identification use DeepFace, a pre-built library; that part was integration work rather than model training.</li>
+    </ul>
+  </section>
+
+  <!-- ===== Skills demonstrated ===== -->
+
+  <section class="pj" id="skills">
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
+    <div class="sk">
+      <span class="chip">edge deployment</span><span class="chip">NVIDIA Jetson Nano</span><span class="chip">DeepFace</span><span class="chip">SIFT</span><span class="chip">OpenCV</span><span class="chip">PyTorch</span><span class="chip">TensorFlow (prototype)</span><span class="chip">MQTT</span><span class="chip">AWS IoT Core</span><span class="chip">AWS Lambda</span><span class="chip">S3</span>
+    </div>
+  </section>
+
+  <!-- ===== Footer: back / next project, contact ===== -->
+
+  <footer class="pj-foot" id="contact">
+    <div class="pj-next">
+      <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
+      <a href="stress-classification.html"><span class="k">Next project →</span><span class="t">Stress Classification: LSTM vs. PaLM Consistency</span></a>
+    </div>
+    <div class="pj-cta">
+      <!-- TODO: repo link -->
+      <span class="mono">Contact</span>
+      <div class="links">
+        <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
+        <a class="btn" href="https://github.com/jai1th" target="_blank" rel="noopener">github <span class="arr">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
+</body>
+</html>

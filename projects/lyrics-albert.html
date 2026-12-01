@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Lyrics Artist Classification with ALBERT | Jaivanth Melanaturu</title>
+<meta name="description" content="ALBERT-v2 fine-tuned to predict an artist from song lyrics. 1,290 songs, 13 artists, collected via the Genius API. Sliding-window chunking with per-song weighted training and logit averaging." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
+<div class="bar">
+  <span class="dots"><i></i><i></i><i></i></span>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">lyrics-albert</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
+  </nav>
+</div>
+
+<div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
+<nav class="toc" aria-label="Page sections">
+  <div class="toc-line"><div class="toc-fill"></div></div>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#data" class="toc-item" data-target="data"><span class="d"></span>Data</a>
+  <a href="#setup" class="toc-item" data-target="setup"><span class="d"></span>Setup</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Limitations</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
+</nav>
+
+<div class="wrap-page">
+
+  <!-- ===== Hero: title, summary, overview box ===== -->
+
+  <header class="pj-hero" id="top">
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> lyrics-albert/README.md<span class="cur"></span></div>
+    <!-- TODO: confirm dates; one older draft says 2024 -->
+    <div class="kick">M.S. AI coursework · University of Michigan-Dearborn · Jan 2025 – Mar 2025 · Dearborn, MI</div>
+    <h1 class="vt-lyrics-albert">Lyrics artist classification with ALBERT</h1>
+    <p class="sub">A hobby and learning project: a clean, reproducible baseline that predicts a song's artist from its lyrics. It is not meant to compete with the best published results. About 1,290 songs across 13 artists, roughly 100 per artist, scraped with the Genius API.</p>
+
+    <div class="ov">
+      <div><div class="k">Role</div><div class="v">Solo project: data collection, training and evaluation</div></div>
+      <div><div class="k">Data</div><div class="v">~1,290 songs · ~100 per artist · 13 artists · Genius API</div></div>
+      <div><div class="k">Stack</div><div class="v">albert-base-v2 · Hugging Face Transformers · Python · Genius API · Ollama · Gemma 4B</div></div>
+    </div>
+  </header>
+
+  <!-- ===== Problem ===== -->
+
+  <section class="pj" id="problem">
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>Song lyrics are longer than the model's input window</h2>
+    <div class="prose">
+      <p>ALBERT-v2 has a 512-token input limit. Most songs exceed it, so lyrics have to be split into chunks. The naive approach creates a bias: long songs contribute many more training examples than short ones, so the model over-learns long songs. The setup below corrects for that.</p>
+    </div>
+  </section>
+
+  <!-- ===== Data ===== -->
+
+  <section class="pj" id="data">
+    <div class="sh"><div class="label">Data</div></div>
+    <div class="prose">
+      <p>Cleaned section headers (<code>[Chorus]</code>, <code>[Verse]</code>), uploader tags and whitespace from raw API responses.</p>
+      <p>Stored one song per JSON row: <code>text</code> and <code>label</code> fields.</p>
+      <p>Stratified <b>80/10/10</b> train/validation/test split (roughly 9 songs per artist per split).</p>
+    </div>
+  </section>
+
+  <!-- ===== Setup ===== -->
+
+  <section class="pj" id="setup">
+    <div class="sh"><div class="label">Setup</div></div>
+    <div class="steps">
+      <div><span class="sn">01</span><span class="st">Collected ~1,290 songs across 13 artists using the <b>Genius API</b>.</span></div>
+      <div><span class="sn">02</span><span class="st">Backbone <b>albert-base-v2</b> (SentencePiece tokenizer). Split lyrics into overlapping chunks: <b>max_length=256</b>, <b>stride=192</b>.</span></div>
+      <div><span class="sn">03</span><span class="st">Chunks capped at <b>4 per song</b> so long songs can't flood training.</span></div>
+      <div><span class="sn">04</span><span class="st"><b>Training fix:</b> each chunk is weighted by 1 / (number of chunks in its song), so every song contributes equally regardless of length.</span></div>
+      <div><span class="sn">05</span><span class="st"><b>Evaluation fix:</b> logits are averaged across all chunks of a song, giving one prediction per song instead of per chunk.</span></div>
+      <div><span class="sn">06</span><span class="st">Model selected on validation macro-F1.</span></div>
+      <div><span class="sn">07</span><span class="st">Also tried gentle class-weighted cross-entropy (weights normalized to mean 1). It lifted the weaker classes slightly without destabilizing training. No separate numbers are reported for it.</span></div>
+      <div><span class="sn">08</span><span class="st"><b>Explored, not evaluated:</b> used <b>Gemma 4B</b> through Ollama to generate artist-conditioned lyrics from a prompt, then classified them with the ALBERT model. Results depend heavily on prompt quality and are not reported.</span></div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+
+  <section class="pj" id="results">
+    <div class="sh"><div class="label">Results</div></div>
+    <!-- TODO: figure: normalized confusion matrix (test) from results/albert-base-v2.vanilla/metrics_eval/ -->
+    <table class="tbl" style="margin-top:var(--s4)">
+      <thead>
+        <tr><th>Split</th><th class="num">Accuracy</th><th class="num">Precision (W)</th><th class="num">Recall (W)</th><th class="num">F1 (W)</th><th class="num">Macro-F1</th><th class="num">CE loss</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Validation</th><td class="num">0.547</td><td class="num">0.575</td><td class="num">0.547</td><td class="num">0.547</td><td class="num">0.547</td><td class="num">—</td></tr>
+        <tr><th>Test</th><td class="num">0.635</td><td class="num">0.637</td><td class="num">0.635</td><td class="num">0.633</td><td class="num">0.590</td><td class="num">1.087</td></tr>
+      </tbody>
+    </table>
+    <div class="prose" style="margin-top:var(--s4)">
+      <p>With 13 classes, a random guess has a loss of about log(13) ≈ 2.57; the test loss of 1.09 means the model gives the true artist about 34% probability on average.</p>
+      <p>Strongest artists on validation: Hozier, Eminem, Drake. Weakest: The Weeknd, Post Malone, SZA.</p>
+    </div>
+  </section>
+
+  <!-- ===== Limitations ===== -->
+
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Limitations</div></div>
+    <ul class="res-list res-list--gaps">
+      <li>Small dataset: 1,290 songs across 13 artists; results are a proof-of-concept baseline rather than production-ready.</li>
+      <li>Songs longer than 256 tokens are split into chunks; content beyond 4 chunks per song is not seen by the model. Sliding-window support is already in place for future experiments.</li>
+      <li>Contemporary pop and R&B artists share vocabulary; some overlap between them is expected, and the confusion matrix shows where this occurs.</li>
+      <li>Softmax scores from logit averaging are useful for ranking artists but are not calibrated probability estimates.</li>
+    </ul>
+  </section>
+
+  <!-- ===== Skills demonstrated ===== -->
+
+  <section class="pj" id="skills">
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
+    <div class="sk">
+      <span class="chip">albert-base-v2</span><span class="chip">fine-tuning</span><span class="chip">sliding-window tokenization</span><span class="chip">chunk weighting</span><span class="chip">logit averaging</span><span class="chip">Hugging Face Transformers</span><span class="chip">Genius API</span><span class="chip">Ollama</span><span class="chip">Gemma 4B</span><span class="chip">evaluation design</span>
+    </div>
+  </section>
+
+  <!-- ===== Footer: back / next project, contact ===== -->
+
+  <footer class="pj-foot" id="contact">
+    <div class="pj-next">
+      <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
+      <a href="telco-churn.html"><span class="k">Next project →</span><span class="t">Telecom Churn Prediction and Retention Advisor</span></a>
+    </div>
+    <div class="pj-cta">
+      <span class="mono">Contact</span>
+      <div class="links">
+        <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
+        <a class="btn" href="https://github.com/jai1th/Lyrics_Artist_Classification-using-ALBERT-and-GEMMA" target="_blank" rel="noopener">github <span class="arr">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Telecom Churn Prediction and Retention Advisor | Jaivanth Melanaturu</title>
+<meta name="description" content="Binary churn classification on 7,032 Telco records. XGBoost: 82% accuracy, 0.81 weighted F1. ANN recall-tuned to 87% recall on churners. Local Gemma 3 4B writes retention guidance." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
+<div class="bar">
+  <span class="dots"><i></i><i></i><i></i></span>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">telco-churn</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
+  </nav>
+</div>
+
+<div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
+<nav class="toc" aria-label="Page sections">
+  <div class="toc-line"><div class="toc-fill"></div></div>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#setup" class="toc-item" data-target="setup"><span class="d"></span>Setup</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#advisor" class="toc-item" data-target="advisor"><span class="d"></span>Retention advisor</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Limitations</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
+</nav>
+
+<div class="wrap-page">
+
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
+  <header class="pj-hero" id="top">
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> telco-churn/README.md<span class="cur"></span></div>
+    <div class="kick">Feb 2025 – Apr 2025 · CIS 579 Artificial Intelligence, University of Michigan-Dearborn · Dearborn, MI</div>
+    <h1 class="vt-telco-churn">Telecom churn prediction and retention advisor</h1>
+    <p class="sub">Binary churn classification on the public Telco Customer Churn dataset (7,032 records), comparing Random Forest, a PyTorch ANN and XGBoost. A Streamlit app combines the models in an ensemble and feeds a local Gemma 3 4B to write retention guidance.</p>
+
+    <div class="ov">
+      <div><div class="k">Role</div><div class="v">This was a team project. My part was developing and testing the XGBoost model and the Gemma retention advisor.</div></div>
+      <div><div class="k">Goal</div><div class="v">Predict which customers will churn and surface retention guidance through a local LLM</div></div>
+      <div><div class="k">Data</div><div class="v">Public Telco Customer Churn dataset · 7,032 records · 80/20 train/test split</div></div>
+      <div><div class="k">Stack</div><div class="v">XGBoost · Random Forest · PyTorch (ANN) · scikit-learn · SMOTE · Streamlit · Ollama · Gemma 3 4B</div></div>
+    </div>
+    <div class="mx">
+      <div><div class="n">82<span class="y">%</span></div><div class="l">accuracy · XGBoost · 0.81 weighted F1 · held-out 20% test set</div></div>
+      <div><div class="n">87<span class="y">%</span></div><div class="l">recall on churners · recall-tuned ANN · 69% accuracy by design</div></div>
+    </div>
+  </header>
+
+  <!-- ===== Problem ===== -->
+
+  <section class="pj" id="problem">
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>A missed churner costs more than a false alarm</h2>
+    <div class="prose">
+      <p>The unweighted ANN reached 74% accuracy by predicting "no churn" for every customer: majority-class collapse. That number looked fine on the surface but the model was useless. I re-optimized it for recall, because failing to identify a churner is more costly than a false positive, and that trade-off should be explicit.</p>
+    </div>
+  </section>
+
+  <!-- ===== Setup ===== -->
+
+  <section class="pj" id="setup">
+    <div class="sh"><div class="label">Setup</div></div>
+    <div class="steps">
+      <div><span class="sn">01</span><span class="st">Compared <b>Random Forest</b>, a <b>PyTorch ANN</b> and <b>XGBoost</b> on an 80/20 train/test split.</span></div>
+      <div><span class="sn">02</span><span class="st">Tuned hyperparameters with <b>GridSearchCV</b> and handled class imbalance with <b>SMOTE</b> oversampling and balanced class weights.</span></div>
+      <div><span class="sn">03</span><span class="st">Feature importance was consistent across models: <b>tenure, contract type and monthly charges</b> dominated.</span></div>
+      <div><span class="sn">04</span><span class="st">Caught that the unweighted ANN was predicting "no churn" for every record. Re-optimized for recall to fix this.</span></div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+
+  <section class="pj" id="results">
+    <div class="sh"><div class="label">Results</div></div>
+    <h2>Model comparison on the held-out 20% test set</h2>
+    <table class="tbl" style="margin-top:var(--s4)">
+      <thead>
+        <tr><th>Model</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>XGBoost</th><td>82% accuracy, 0.81 weighted F1 (best)</td></tr>
+        <tr><th>Random Forest</th><td>75% accuracy</td></tr>
+        <tr><th>ANN, unweighted</th><td>74% accuracy, all predictions "no churn"</td></tr>
+        <tr><th>ANN, recall-tuned</th><td>87% recall on churners, 69% accuracy</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== Retention advisor ===== -->
+
+  <section class="pj" id="advisor">
+    <div class="sh"><div class="label">Retention advisor</div></div>
+    <h2>Local LLM writes retention guidance from model output</h2>
+    <div class="prose">
+      <p>The Streamlit app combines the three models in a soft-voting ensemble. A local <b>Gemma 3 4B</b>, served through Ollama, receives the latest model numbers, the churn risk score and customer fields in its prompt, and writes retention guidance. I switched from QwQ to Gemma 3 4B for latency.</p>
+    </div>
+  </section>
+
+  <!-- ===== Limitations ===== -->
+
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Limitations</div></div>
+    <ul class="res-list res-list--gaps">
+      <li>The soft-voting ensemble (81% accuracy, 0.78 macro-F1, 0.9 recall on the churn class) was scored on all 7,032 rows, training rows included, so these are not clean test results.</li>
+      <li>This uses a public dataset, not live customer data.</li>
+    </ul>
+  </section>
+
+  <!-- ===== Skills demonstrated ===== -->
+
+  <section class="pj" id="skills">
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
+    <div class="sk">
+      <span class="chip">XGBoost</span><span class="chip">Random Forest</span><span class="chip">PyTorch (ANN)</span><span class="chip">SMOTE</span><span class="chip">GridSearchCV</span><span class="chip">scikit-learn</span><span class="chip">evaluation design</span><span class="chip">majority-class diagnosis</span><span class="chip">recall optimization</span><span class="chip">Streamlit</span><span class="chip">Ollama</span><span class="chip">Gemma 3 4B</span>
+    </div>
+  </section>
+
+  <!-- ===== Footer: back, contact ===== -->
+
+  <footer class="pj-foot" id="contact">
+    <div class="pj-next">
+      <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
+    </div>
+    <div class="pj-cta">
+      <span class="mono">Contact</span>
+      <div class="links">
+        <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
+        <a class="btn" href="https://github.com/jai1th/CIS579_TelcoChurn_final" target="_blank" rel="noopener">github <span class="arr">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
+</body>
+</html>

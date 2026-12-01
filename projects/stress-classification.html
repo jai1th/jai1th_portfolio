@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Theme: set light/dark before the page is drawn (no flash). Must stay inline. See js/theme.js. -->
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Stress Classification: LSTM vs. PaLM Consistency | Jaivanth Melanaturu</title>
+<meta name="description" content="Multi-label stress classification on 1,200 expert-labeled texts. A class-weighted LSTM (CoV 0.87–2.61%) was far more consistent than PaLM (CoV 13.93–18.63%). Published in Elsevier NLP Journal." />
+<!-- Fonts: IBM Plex Sans + IBM Plex Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- Top bar: window dots, breadcrumb, site links, theme toggle -->
+<div class="bar">
+  <span class="dots"><i></i><i></i><i></i></span>
+  <nav class="path" aria-label="Breadcrumb"><a href="../index.html">~/jaivanth</a>/<a href="../index.html#work">work</a>/<b aria-current="page">stress-classification</b></nav>
+  <nav class="site-nav" aria-label="Site">
+    <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <a href="../index.html#contact">contact</a>
+    <button class="theme-toggle" type="button"><span class="ico" aria-hidden="true"></span><span class="txt">Dark mode</span></button>
+  </nav>
+</div>
+
+<div class="layout">
+<!-- Side nav: one link per section; data-target must match the section id -->
+<nav class="toc" aria-label="Page sections">
+  <div class="toc-line"><div class="toc-fill"></div></div>
+  <a href="#top" class="toc-item" data-target="top"><span class="d"></span>Overview</a>
+  <a href="#problem" class="toc-item" data-target="problem"><span class="d"></span>Problem</a>
+  <a href="#setup" class="toc-item" data-target="setup"><span class="d"></span>Setup</a>
+  <a href="#results" class="toc-item" data-target="results"><span class="d"></span>Results</a>
+  <a href="#platform" class="toc-item" data-target="platform"><span class="d"></span>Platform</a>
+  <a href="#limits" class="toc-item" data-target="limits"><span class="d"></span>Limitations</a>
+  <a href="#skills" class="toc-item" data-target="skills"><span class="d"></span>Skills</a>
+  <a href="#publication" class="toc-item" data-target="publication"><span class="d"></span>Publication</a>
+  <a href="#contact" class="toc-item" data-target="contact"><span class="d"></span>Contact</a>
+</nav>
+
+<div class="wrap-page">
+
+  <!-- ===== Hero: title, summary, overview box, metric tiles ===== -->
+
+  <header class="pj-hero" id="top">
+    <div class="cmd"><span class="p">$</span> <span class="c">cat</span> stress-classification/README.md<span class="cur"></span></div>
+    <div class="kick">Research · Christ University · Sep 2023 – May 2025 · Bangalore, India</div>
+    <h1 class="vt-stress-classification">Stress classification: LSTM vs. PaLM consistency</h1>
+    <p class="sub">Multi-label classification of 27 psychological stress markers in free text, plus a crisis-intervention platform for first responders built around it. The main finding: a class-weighted LSTM was far more consistent across labels than PaLM, even where PaLM held a small accuracy edge.</p>
+
+    <div class="ov">
+      <div><div class="k">Role</div><div class="v">Research: model training, evaluation and platform development <!-- TODO: confirm share of data collection --></div></div>
+      <div><div class="k">Context</div><div class="v">Christ University · Bangalore, India · Published in Elsevier NLP Journal, 2025</div></div>
+      <div><div class="k">Artifact</div><div class="v"><a href="https://doi.org/10.1016/j.nlp.2025.100162" target="_blank" rel="noopener">DOI: 10.1016/j.nlp.2025.100162 ↗</a></div></div>
+    </div>
+    <div class="mx">
+      <div><div class="n">0.87–2.61<span class="y">%</span></div><div class="l">CoV across labels · class-weighted LSTM</div></div>
+      <div><div class="n">13.93–18.63<span class="y">%</span></div><div class="l">CoV across labels · PaLM (much less consistent)</div></div>
+    </div>
+  </header>
+
+  <!-- ===== Problem ===== -->
+
+  <section class="pj" id="problem">
+    <div class="sh"><div class="label">Problem</div></div>
+    <h2>Mean accuracy hides per-label instability</h2>
+    <div class="prose">
+      <p>Stress in free text is multi-label: a single message can show several of 27 markers. A model that scores well on average can still be unreliable on specific labels, which matters if those labels drive clinical decisions. We used coefficient of variation across labels as the selection criterion, not mean accuracy alone.</p>
+    </div>
+  </section>
+
+  <!-- ===== Setup ===== -->
+
+  <section class="pj" id="setup">
+    <div class="sh"><div class="label">Setup</div></div>
+    <h2>Data and model comparison</h2>
+    <div class="prose">
+      <p>The dataset was not an open-source corpus. We collected free-text stress data and had practicing government psychiatrists label it against a 27-marker multi-label taxonomy grouped into 4 categories, with 1,200 expert-labeled texts in total. The same clinicians validated model outputs. <!-- TODO: confirm share of data collection --></p>
+      <p>I benchmarked SVM, Random Forest and LSTM over TF-IDF and LDA feature combinations. The class-weighted LSTM was then compared against PaLM. The selection criterion was per-label consistency measured by CoV, not mean accuracy.</p>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+
+  <section class="pj" id="results">
+    <div class="sh"><div class="label">Results</div></div>
+    <h2>The smaller model was more consistent</h2>
+    <table class="tbl">
+      <thead>
+        <tr><th>Model</th><th>CoV across labels</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Class-weighted LSTM</th><td>0.87–2.61%</td></tr>
+        <tr><th>PaLM</th><td>13.93–18.63%</td></tr>
+      </tbody>
+    </table>
+    <div class="prose" style="margin-top:var(--s4)">
+      <p>PaLM's accuracy edge came with far larger variation across labels, so the class-weighted LSTM was the safer choice for deployment.</p>
+    </div>
+  </section>
+
+  <!-- ===== Platform ===== -->
+
+  <section class="pj" id="platform">
+    <div class="sh"><div class="label">Platform and patent</div></div>
+    <h2>Crisis-intervention tool for first responders</h2>
+    <div class="prose">
+      <p>Indian patent application No. 202441058591, filed and published, for a pipeline that connects Llama-2-7b-chat to Google Text-to-Speech through a Python/Flask service tunneled with pyngrok.</p>
+      <p>The web app is a Flask service with a hotline-assist tool. It routes live call audio through speech-to-text into a zero-shot primed Llama-2-7b-chat, which surfaces de-escalation prompts and follow-up questions to responders in real time.</p>
+    </div>
+  </section>
+
+  <!-- ===== Limitations ===== -->
+
+  <section class="pj" id="limits">
+    <div class="sh"><div class="label">Limitations</div></div>
+    <ul class="res-list res-list--gaps">
+      <li>The dataset is 1,200 texts from one clinical labeling effort. The results aren't tested on outside data.</li>
+      <li>PaLM is a hosted model that has since been superseded. The LLM comparison reflects that model at that time.</li>
+    </ul>
+  </section>
+
+  <!-- ===== Skills demonstrated ===== -->
+
+  <section class="pj" id="skills">
+    <div class="sh"><div class="label">Skills demonstrated</div></div>
+    <div class="sk">
+      <span class="chip">multi-label classification</span><span class="chip">LSTM</span><span class="chip">TF-IDF · LDA</span><span class="chip">SVM · Random Forest</span><span class="chip">PaLM</span><span class="chip">Llama-2-7b-chat</span><span class="chip">TensorFlow</span><span class="chip">scikit-learn</span><span class="chip">Flask</span><span class="chip">Google Text-to-Speech</span><span class="chip">pyngrok</span><span class="chip">evaluation design</span><span class="chip">patent application</span>
+    </div>
+  </section>
+
+  <!-- ===== Publication ===== -->
+
+  <section class="pj" id="publication">
+    <div class="sh"><div class="label">Publication</div></div>
+    <div class="prose">
+      <p><b>Categorizing Mental Stress: A Consistency-Focused Benchmarking of ML and DL Models for Multi-Label, Multi-Class Classification via Taxonomy-Driven NLP Techniques</b></p>
+      <p>Juswin Sajan John, Boppuru Rudra Prathap, Gyanesh Gupta, Jaivanth Melanaturu</p>
+      <p>Elsevier, <i>Natural Language Processing Journal</i>, 2025. <a href="https://doi.org/10.1016/j.nlp.2025.100162" target="_blank" rel="noopener">DOI: 10.1016/j.nlp.2025.100162 ↗</a></p>
+    </div>
+  </section>
+
+  <!-- ===== Footer: back / next project, contact ===== -->
+
+  <footer class="pj-foot" id="contact">
+    <div class="pj-next">
+      <a href="../index.html#work"><span class="k">← Back</span><span class="t">All work</span></a>
+      <a href="clickbait-spoiling.html"><span class="k">Next project →</span><span class="t">Clickbait Spoiling: Typing and Generation</span></a>
+    </div>
+    <div class="pj-cta">
+      <span class="mono">Publication: Elsevier NLP Journal, 2025</span>
+      <div class="links">
+        <a class="btn btn--solid" href="https://doi.org/10.1016/j.nlp.2025.100162" target="_blank" rel="noopener">paper ↗</a>
+        <a class="btn" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+
+<!-- Scripts. Order matters: Lenis must load before motion.js. -->
+<script src="../js/theme.js" defer></script>     <!-- light/dark toggle -->
+<script src="../js/toc.js" defer></script>       <!-- side nav highlight + progress line -->
+<script src="../vendor/lenis.min.js" defer></script> <!-- smooth scrolling library -->
+<script src="../js/motion.js" defer></script>    <!-- smooth scroll setup + reveal on scroll -->
+</body>
+</html>

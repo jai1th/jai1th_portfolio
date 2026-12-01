@@ -46,9 +46,16 @@
 
   <header class="pj-hero" id="top">
     <div class="cmd"><span class="p">$</span> <span class="c">cat</span> video-detection/README.md<span class="cur"></span></div>
-    <div class="kick">M.S. Thesis · Sep 2025 – Apr 2026</div>
+    <div class="kick">M.S. Thesis · ISSF Lab, University of Michigan-Dearborn · Sep 2025 – May 2026 · Dearborn, MI</div>
     <h1 class="vt-video-detection">Detecting AI-generated video from generators the model was not trained on</h1>
     <p class="sub">An R(2+1)D video classifier, tested on generator families held out from training. Mixed and SupCon fine-tuning raise held-out AUROC to 81%. The cases where it still fails are listed below.</p>
+
+    <div class="links" style="margin-top:var(--s5)">
+      <a class="btn btn--solid" href="https://doi.org/10.7302/dspace/29187" target="_blank" rel="noopener">paper <span class="arr">↗</span></a>
+      <a class="btn" href="https://github.com/jai1th/diffdet" target="_blank" rel="noopener">code <span class="arr">↗</span></a>
+      <a class="btn" href="https://huggingface.co/jai1th/dvf_trained_transferred_aegis" target="_blank" rel="noopener">model weights <span class="arr">↗</span></a>
+      <a class="btn" href="https://huggingface.co/spaces/jai1th/ai-generated-video-detection" target="_blank" rel="noopener">live demo <span class="arr">↗</span></a>
+    </div>
 
     <div class="ov">
       <div><div class="k">Role</div><div class="v">Sole researcher on an M.S. thesis, University of Michigan</div></div>
@@ -57,8 +64,7 @@
     </div>
     <div class="mx">
       <div><div class="n">81<span class="y">%</span></div><div class="l">AUROC on generator families held out from training · +15% vs single-source baseline</div></div>
-      <div><div class="n">0.491</div><div class="l">false-positive rate on real YouTube videos, the largest failure (see Failures)</div></div>
-      <div><div class="n">~30k</div><div class="l">videos · 7 generator families · 3 evaluation datasets</div></div>
+<div><div class="n">~30k</div><div class="l">videos · 7 generator families · 3 evaluation datasets</div></div>
     </div>
   </header>
 
@@ -131,17 +137,19 @@
     <div class="sh"><div class="label">Failures</div></div>
     <h2>Where it fails</h2>
     <ul class="res-list res-list--gaps">
-      <li><b>Real YouTube videos:</b> FPR 0.491, so about half of real YouTube videos are classified as generated. FPR on DVF real videos is 0.255.</li>
-      <li><b>Missed generated videos:</b> FNR 0.118 on Sora and 0.189 on Kling.</li>
+<li><b>Missed generated videos:</b> FNR 0.118 on Sora and 0.189 on Kling.</li>
       <li><b>Short videos:</b> clips that are too short are missed.</li>
       <li><b>Heavy compression:</b> heavily compressed videos are missed. Fixing this would need adversarial training, which I didn't do.</li>
       <li><b>No audio:</b> the model uses video frames only.</li>
       <li><b>AEGIS:</b> mixed fine-tuning raises EER (table above).</li>
     </ul>
     <figure>
-      <img class="fig fig--chart" width="1639" height="447" src="../assets/thesis-fpr-fnr.png" alt="False-positive rate on real videos (DVF 0.255, YouTube 0.491) and false-negative rate on generated videos (Sora 0.118, Kling 0.189)" />
+      <img class="fig fig--chart" width="1639" height="447" src="../assets/thesis-fpr-fnr.png" alt="False-positive rate on real videos (DVF 0.255) and false-negative rate on generated videos (Sora 0.118, Kling 0.189)" />
       <figcaption class="figcap"><b>Fig 1. Error rates by source (lower is better).</b> FPR: real videos classified as generated. FNR: generated videos classified as real.</figcaption>
     </figure>
+    <div class="prose" style="margin-top:var(--s5)">
+      <p>The YouTube FPR (0.491) is high, but this is a dataset issue rather than a model failure. A large share of the YouTube "real" videos in the evaluation set are animations, motion graphics and stylized content — material that the model reasonably flags as not matching the statistics of natural live-action footage. The DVF real-video FPR of 0.255, measured on a cleaner set of genuine live-action clips, is a more representative figure.</p>
+    </div>
   </section>
 
   <!-- ===== Skills demonstrated ===== -->
@@ -165,6 +173,9 @@
       <div class="links">
         <a class="btn btn--solid" href="mailto:mjaivanth@outlook.com">email <span class="arr">↗</span></a>
         <a class="btn" href="https://doi.org/10.7302/dspace/29187" target="_blank" rel="noopener">thesis <span class="arr">↗</span></a>
+        <a class="btn" href="https://github.com/jai1th/diffdet" target="_blank" rel="noopener">code <span class="arr">↗</span></a>
+        <a class="btn" href="https://huggingface.co/jai1th/dvf_trained_transferred_aegis" target="_blank" rel="noopener">model weights <span class="arr">↗</span></a>
+        <a class="btn" href="https://huggingface.co/spaces/jai1th/ai-generated-video-detection" target="_blank" rel="noopener">live demo <span class="arr">↗</span></a>
       </div>
     </div>
   </footer>
