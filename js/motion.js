@@ -16,6 +16,8 @@
 
   /* ---- 1. smooth scrolling ---- */
   if (window.Lenis) {
+    // Prevent the browser's built-in scroll restoration from fighting Lenis's animation on reload.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     var lenis = new window.Lenis({ autoRaf: true, lerp: SCROLL_SMOOTHNESS });
     window.__lenis = lenis; // handy for debugging in the browser console
 
